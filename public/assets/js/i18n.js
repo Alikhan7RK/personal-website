@@ -3,11 +3,12 @@
  *
  * In HTML:
  *   <h1 data-i18n="home.title"></h1>                 → text from /i18n/<lang>.json
- *   <input data-i18n-attr="placeholder:projects.search_placeholder">
+ *   <img data-i18n-attr="alt:hero.avatar_alt">
  *   <button data-lang="ru">RU</button>               → language switcher
  * In JS:
  *   import { t, getLang, onLangChange } from './i18n.js';
- *   t('projects.showing', { shown: 3, total: 5 })   → "Showing 3 of 5"
+ *   t('projects.github')                             → "View on GitHub"
+ *   t('some.key', { name: 'A' })                     → "{name}" placeholders are filled in
  *
  * Language choice: ?lang= in the URL → saved choice → browser language → English.
  * Missing keys fall back to English, then to the key itself (so you notice it).

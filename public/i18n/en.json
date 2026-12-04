@@ -40,14 +40,12 @@
   "projects": {
     "eyebrow": "Selected work",
     "title": "Things I've been building.",
-    "all": "All",
-    "showing": "Showing {shown} of {total}",
-    "empty": "Nothing matches. Try another word or tag.",
+    "demo_note": "Demo data: the live site loads projects from the database.",
+    "role": "My role",
+    "github": "View on GitHub",
+    "close": "Close",
     "loading": "Loading projects…",
-    "error": "Couldn't load projects. Please refresh the page.",
-    "demo": "Live demo ↗",
-    "code": "Code ↗",
-    "offline_note": "You're offline: showing the last saved version."
+    "error": "Couldn't load projects. Please refresh the page."
   },
   "about": {
     "eyebrow": "About me",

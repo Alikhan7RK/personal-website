@@ -14,7 +14,7 @@ Plain HTML pages that all load one entry script, `assets/js/main.js`. It starts 
 | Module | Job |
 |---|---|
 | `i18n.js` | Loads `/i18n/<lang>.json`, fills `[data-i18n]` elements, emits a `langchange` event |
-| `projects.js` | Fetches projects, builds tag chips, filters by tag + search text, keeps state in the URL |
+| `projects.js` | Fetches projects (falls back to `/data/sample-projects.<lang>.json` with a "Demo data" note), renders the cards with the ink hover and the details `<dialog>` |
 | `claps.js` | Clap widget: optimistic UI, batches fast clicks into one request |
 | `contact.js` | Client-side validation (same rules as the server), sends JSON |
 | `track.js` | One `sendBeacon` per page view; skipped for DNT/GPC and on localhost |
@@ -55,7 +55,7 @@ daily_visitors / daily_uniques
 
 **Language switch:** click KZ → `setLang('kk')` → fetch `kk.json` (cached after the first time) → replace all `[data-i18n]` texts → `langchange` event → `projects.js` refetches `projects.php?lang=kk`.
 
-**Offline:** the service worker serves cached pages and the last `projects.php` response (header `X-From-Cache: 1` → the page shows an "offline" notice).
+**No API (Live Server):** `projects.php` fails or does not return JSON → `projects.js` loads `/data/sample-projects.<lang>.json` and shows the translated "Demo data" note.
 
 ## Deployment
 
