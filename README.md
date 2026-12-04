@@ -1,0 +1,29 @@
+# Alikhan Ryskulov · personal website
+
+Portfolio of Alikhan Ryskulov, Information Systems student at KBTU (Almaty).
+Live: https://alikhan-ryskulov.wuaze.com
+
+- Front end: plain HTML, CSS and JavaScript modules in `public/` (no build step), in Kazakh, Russian and English.
+- Back end: PHP 8 + MySQL on InfinityFree (`public/api/`, `public/admin/`).
+- Deploy: push to `main` → GitHub Actions uploads `public/` by FTP.
+
+## Run locally
+
+- Front end only: open the folder in VS Code and start Live Server (`.vscode/settings.json` makes `public/` the root).
+  Without PHP, projects load from `public/data/sample-projects.<lang>.json`.
+- Full site: create the database from `setup/schema.sql` and `setup/seed-projects.sql`, copy
+  `public/api/config.example.php` to `public/api/config.php`, then run `php -S localhost:8000 -t public`.
+
+More detail: `AGENTS.md` (rules), `docs/ARCHITECTURE.md`, `docs/ai-log/` (prompts and answers).
+
+## Credits
+
+- **three.js r187** (version 0.187.0), MIT licence, © 2010–2026 three.js authors. Used for the 3D mini-me in
+  `public/assets/js/avatar3d.js`.
+  - Files: `public/assets/js/vendor/three.module.min.js` and `public/assets/js/vendor/three.core.min.js`,
+    licence text in `public/assets/js/vendor/three-LICENSE.txt`.
+  - Source: https://cdn.jsdelivr.net/npm/three@0.187.0/build/. Since r187 the npm package has no `.min.js`
+    files, so these are jsDelivr's minified copies of `three.module.js` and `three.core.js`.
+  - One local change: in `three.module.min.js` the import `./three.core.js` was changed to
+    `./three.core.min.js` so it loads the minified core next to it (the site's CSP does not allow an import map).
+- Avatar illustrations (`public/img/avatar-*.webp`): AI-generated likeness of Alikhan, made by him with ChatGPT.

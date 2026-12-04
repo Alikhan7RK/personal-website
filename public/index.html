@@ -371,8 +371,10 @@
           </form>
         </div>
 
-        <!-- 3D mini-me goes here in Prompt 6; the picture stays as the fallback. -->
+        <!-- 3D mini-me (avatar3d.js, three.js) replaces the picture when WebGL works and reduced motion is off;
+             the picture stays as the fallback. Clicks and taps on the avatar are announced in #avatar-live. -->
         <div class="avatar-stage" id="avatar-stage">
+          <p class="visually-hidden" id="avatar-live" aria-live="polite"></p>
           <img src="/img/avatar-arms-crossed.webp" width="681" height="900" loading="lazy"
                alt="Illustrated avatar of Alikhan with arms crossed" data-i18n-attr="alt:playground.avatar_alt">
         </div>

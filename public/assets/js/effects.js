@@ -184,14 +184,17 @@ function almatyNow() {
   return { hour: Number(get('hour')), minute: get('minute'), hh: get('hour'), weekday, month: Number(get('month')) };
 }
 
-/** A playful guess, by hour and weekday (0 = Sunday). Always worded as "probably". */
+/**
+ * A playful guess by hour and weekday (0 = Sunday), always worded as "probably".
+ * Activities only, never places: the pill must not tell anyone where he is on a schedule.
+ */
 function statusKey({ hour, weekday }) {
   const weekend = weekday === 0 || weekday === 6;
   if (hour < 7) return 'asleep';
   if (hour < 9) return 'waking';
   if (hour >= 19) return 'coding';
-  if (!weekend) return hour < 17 ? 'kbtu' : 'gym';
-  return weekday === 6 ? 'football' : 'running';
+  if (!weekend) return hour < 17 ? 'studying' : 'training';
+  return hour < 13 ? 'training' : 'resting';
 }
 
 export function initStatus() {

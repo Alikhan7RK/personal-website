@@ -30,10 +30,9 @@
     "city": "Almaty",
     "asleep": "probably asleep",
     "waking": "probably waking up",
-    "kbtu": "probably at KBTU",
-    "gym": "probably at the gym",
-    "football": "probably playing football",
-    "running": "probably out for a run",
+    "studying": "probably studying",
+    "training": "probably training",
+    "resting": "probably resting",
     "coding": "probably coding"
   },
   "hero": {
@@ -159,6 +158,11 @@
     "h_clear": "clear the screen",
     "h_dombyra": "a little music",
     "h_marathon": "my half marathon",
+    "h_wave": "the 3D me waves",
+    "h_jump": "the 3D me jumps",
+    "h_dance": "the 3D me dances",
+    "h_football": "the 3D me kicks a ball",
+    "h_reset": "the 3D me stands normally again",
     "skills_intro": "Languages, tools and frameworks:",
     "projects_intro": "Projects:",
     "projects_hint": "Details and GitHub links are in the Projects section.",
@@ -171,7 +175,17 @@
     "marathon_1": "Almaty Marathon 2026: half marathon, 21.1 km.",
     "marathon_2": "Finished! Chip time 2:25:48.",
     "unknown": "Command not found: {cmd}. Type help to see the commands.",
-    "konami": "↑↑↓↓←→←→BA: cheat code accepted. The terminal is yours."
+    "konami": "↑↑↓↓←→←→BA: cheat code accepted. The terminal is yours.",
+    "avatar_wave": "Mini-me waves at you.",
+    "avatar_jump": "Mini-me jumps!",
+    "avatar_dance": "Mini-me dances.",
+    "avatar_dombyra": "Mini-me plays the dombyra.",
+    "avatar_football": "Mini-me kicks the ball.",
+    "avatar_reset": "Mini-me is back to the normal pose.",
+    "avatar_off": "The 3D mini-me is off here (reduced motion, no WebGL or it did not load), so you see a picture."
+  },
+  "avatar": {
+    "label": "3D cartoon avatar of Alikhan in a grey KBTU hoodie"
   },
   "contact": {
     "eyebrow": "Contact",

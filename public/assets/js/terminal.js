@@ -2,7 +2,8 @@
  * #playground terminal.
  *
  * Commands: help, about, skills, projects, education, hobbies, contact, lang kk|ru|en,
- * theme lime|amber|cyan, clear, dombyra, marathon. Up/Down = history.
+ * theme lime|amber|cyan, clear, dombyra, marathon, and for the 3D mini-me: wave, jump, dance,
+ * football, reset (dombyra also makes it play). Up/Down = history.
  * Every reply comes from the i18n files. Each entry in the log is stored as a function,
  * so after a language switch the whole log is drawn again in the new language.
  * Output uses createElement/textContent only (the visitor's input is never parsed as HTML).
@@ -22,7 +23,9 @@ const COURSES = ['Software Engineering', 'Deep Learning', 'Cyber Security Fundam
   'Basics of Information Systems', 'Fundamentals of Business for Information Systems',
   'Advanced English through Media and Current Affairs'];
 const HOBBIES = ['football', 'volleyball', 'running', 'gym', 'chess', 'dombyra', 'motion'];
-const HELP = ['help', 'about', 'skills', 'projects', 'education', 'hobbies', 'contact', 'lang', 'theme', 'clear', 'dombyra', 'marathon'];
+const HELP = ['help', 'about', 'skills', 'projects', 'education', 'hobbies', 'contact', 'lang', 'theme', 'clear', 'dombyra', 'marathon',
+  'wave', 'jump', 'dance', 'football', 'reset'];
+const AVATAR = ['wave', 'jump', 'dance', 'football', 'reset'];
 
 let term, out, form, input;
 let entries = [];          // { cmd: string|null, lines: () => [{ text, kind, key }] }
@@ -95,10 +98,28 @@ function run(raw) {
     }
     return;
   }
-  if (name === 'dombyra') playSound('dombyra');
+  if (AVATAR.includes(name)) {
+    add(cmdText, avatarAct(name) ? () => [line(t(`terminal.avatar_${name}`), 'ok')] : () => [line(t('terminal.avatar_off'), 'dim')]);
+    return;
+  }
+  if (name === 'dombyra') {
+    playSound('dombyra');
+    if (avatarAct('dombyra')) {
+      add(cmdText, () => [...COMMANDS.dombyra(), line(t('terminal.avatar_dombyra'), 'ok')]);
+      return;
+    }
+  }
   const fn = COMMANDS[name];
   // The unknown command is cut to 30 characters so a long paste cannot flood the log.
   add(cmdText, fn || (() => [line(t('terminal.unknown', { cmd: name.slice(0, 30) }), 'err')]));
+}
+
+/** Ask the 3D avatar (avatar3d.js) to act. Returns false when it is not running (picture fallback). */
+function avatarAct(name) {
+  const stage = document.getElementById('avatar-stage');
+  if (!stage || stage.dataset.avatar !== 'ready') return false;
+  document.dispatchEvent(new CustomEvent('avatar:action', { detail: { name, source: 'terminal' } }));
+  return true;
 }
 
 // ---------- drawing ----------
