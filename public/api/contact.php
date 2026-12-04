@@ -5,10 +5,13 @@
  * - validates every field on the server (never trust the browser)
  * - "website" is a hidden honeypot field: real people leave it empty, spam bots fill it in
  * - max 3 messages per visitor per hour
- * - saves to MySQL; you read messages in /admin (InfinityFree's free plan does not send email reliably)
+ * - saves to MySQL FIRST; you read messages in /admin
+ * - then, only if notify_enabled is true in config.php, emails a short notification via SMTP (_notify.php);
+ *   a failed email is only logged: the message is already saved and the visitor still sees success
  */
 declare(strict_types=1);
 require __DIR__ . '/_lib.php';
+require __DIR__ . '/_notify.php';
 
 run(function () {
     require_method('POST');
@@ -20,8 +23,11 @@ run(function () {
         json_out(['ok' => true]);
     }
 
-    $name    = trim((string)($b['name'] ?? ''));
-    $email   = trim((string)($b['email'] ?? ''));
+    // Line breaks in the name are turned into spaces (no header injection in the notification email)
+    $name    = one_line((string)($b['name'] ?? ''));
+    $rawEmail = (string)($b['email'] ?? '');
+    // An email with a line break or other control character is rejected, never "fixed"
+    $email   = preg_match('/[\x00-\x1F\x7F]/', $rawEmail) ? '' : trim($rawEmail);
     $message = trim((string)($b['message'] ?? ''));
 
     $errors = [];
@@ -38,6 +44,8 @@ run(function () {
 
     db()->prepare('INSERT INTO messages (name, email, body) VALUES (?, ?, ?)')
         ->execute([$name, $email, $message]);
+
+    notify_new_message($name, $email, $message);   // never throws; off unless notify_enabled
 
     json_out(['ok' => true], 201);
 });

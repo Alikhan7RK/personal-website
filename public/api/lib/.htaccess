@@ -1,0 +1,2 @@
+# Vendored PHP libraries: included by /api endpoints only, never served over the web.
+Require all denied

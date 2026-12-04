@@ -27,12 +27,13 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
     terminal.js         NEW: Playground terminal
     sound.js            NEW: sound toggle (Web Audio clicks, off by default)
     avatar3d.js         NEW (later prompt): 3D mini-me with three.js
-    vendor/             three.module.min.js + three.core.min.js + three-LICENSE.txt (only library allowed)
+    vendor/             three.module.min.js + three.core.min.js + three-LICENSE.txt (the only front-end library)
   i18n/en.json ru.json kk.json   all UI text (same keys in all three)
   data/                 sample-projects.en.json, .ru.json, .kk.json: demo projects for Live Server
                         (same format as /api/projects.php?lang=; same data as setup/seed-projects.sql)
   img/                  WebP photos and avatar cutouts (EXIF removed)
-  api/                  PHP JSON endpoints: _lib.php, projects.php, contact.php, track.php, config.example.php
+  api/                  PHP JSON endpoints: _lib.php, _notify.php, projects.php, contact.php, track.php,
+                        config.example.php; lib/phpmailer/ (PHPMailer 6.x + LICENSE, blocked from the web)
                         (config.php exists only on the server and locally; it is git-ignored)
   admin/                PHP admin panel: login, projects CRUD, messages, stats
   setup/hash.php        one-time password-hash helper (never deployed by CI)
@@ -110,12 +111,16 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - Admin: password_hash/password_verify, session_regenerate_id on login, HttpOnly + SameSite=Strict cookie,
   CSRF token on every form, 30-minute idle timeout, 5 login attempts per 15 minutes.
 - Stats: no cookies, no IP stored; daily-salted SHA-256 visitor hash deleted after 2 days; skip DNT/GPC.
-- Contact messages are stored in MySQL and read in /admin (no email sending on the free plan).
+- Contact messages are stored in MySQL FIRST and read in /admin. Optional email notification (PHP mail() is
+  blocked on the free plan): Gmail SMTP via PHPMailer, only when notify_enabled is true in config.php; a failed
+  send is only written to the PHP error log (no secrets) and the visitor still sees success.
 - Secrets live only in public/api/config.php (git-ignored, blocked by .htaccess, never uploaded by CI).
 
 ## Tech rules
 - Plain HTML5, CSS, vanilla JS ES modules, no build step, no npm runtime deps, no CDNs, no external fonts.
-  Only library: three.js, vendored in public/assets/js/vendor/ with its MIT licence.
+  The only libraries: three.js (front end), vendored in public/assets/js/vendor/ with its MIT licence, and
+  PHPMailer 6.x (back end, contact-message email via Gmail SMTP), vendored in public/api/lib/phpmailer/
+  with its LGPL-2.1 licence (no Composer; /api/lib/ is blocked from the web in .htaccess).
 - Semantic HTML, one h1 per page, skip link, alt text on every image, visible :focus-visible.
 - Mobile-first, breakpoints 580px and 850px, no horizontal scroll at 360px.
 - CSP in .htaccess stays strict ('self' only): no inline scripts, no inline style="" attributes,

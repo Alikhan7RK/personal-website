@@ -15,7 +15,12 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 # ---- Never serve secrets or internal files over the web ----
-<FilesMatch "^(config\.php|config\.example\.php|_lib\.php|_auth\.php|.*\.sql|.*\.md)$">
+# Vendored PHP libraries (PHPMailer) are only included by our endpoints, never requested directly.
+# (api/lib/.htaccess denies everything too, in case mod_rewrite is off.)
+<IfModule mod_rewrite.c>
+  RewriteRule ^api/lib(/|$) - [F,L]
+</IfModule>
+<FilesMatch "^(config\.php|config\.example\.php|_.*\.php|.*\.sql|.*\.md)$">
   Require all denied
 </FilesMatch>
 <FilesMatch "^\.">

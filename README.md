@@ -26,4 +26,10 @@ More detail: `AGENTS.md` (rules), `docs/ARCHITECTURE.md`, `docs/ai-log/` (prompt
     files, so these are jsDelivr's minified copies of `three.module.js` and `three.core.js`.
   - One local change: in `three.module.min.js` the import `./three.core.js` was changed to
     `./three.core.min.js` so it loads the minified core next to it (the site's CSP does not allow an import map).
+- **PHPMailer 6.12.0**, LGPL-2.1 licence, © the PHPMailer authors (Marcus Bointon, Jim Jagielski, Andy Prevost,
+  Brent R. Matzelle). Sends the optional email notification for new contact messages through Gmail SMTP
+  (`public/api/_notify.php`).
+  - Files: `public/api/lib/phpmailer/src/PHPMailer.php`, `SMTP.php`, `Exception.php`, licence text in
+    `public/api/lib/phpmailer/LICENSE`. Unmodified; loaded with `require_once` (no Composer).
+  - Source: https://github.com/PHPMailer/PHPMailer/tree/v6.12.0. `/api/lib/` is blocked from the web in `.htaccess`.
 - Avatar illustrations (`public/img/avatar-*.webp`): AI-generated likeness of Alikhan, made by him with ChatGPT.

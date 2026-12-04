@@ -79,6 +79,7 @@ elseif ($tab === 'messages'):
     $messages = $pdo->query('SELECT * FROM messages ORDER BY created_at DESC LIMIT 200')->fetchAll();
 ?>
   <h1>Messages <span class="muted">(<?= count($messages) ?>)</span></h1>
+  <p class="muted">Email notifications: <?= empty(config()['notify_enabled']) ? 'off' : 'on' ?></p>
   <?php if (!$messages): ?><p class="muted">No messages yet.</p><?php endif; ?>
   <?php foreach ($messages as $m): ?>
     <article class="message <?= $m['is_read'] ? '' : 'unread' ?>">
