@@ -14,9 +14,9 @@ CREATE TABLE IF NOT EXISTS projects (
   summary_en    TEXT         NULL,
   summary_ru    TEXT         NULL,
   summary_kk    TEXT         NULL,
-  role_en       VARCHAR(160) NULL,                     -- my part in the project
-  role_ru       VARCHAR(160) NULL,
-  role_kk       VARCHAR(160) NULL,
+  role_en       VARCHAR(300) NULL,                     -- my part in the project
+  role_ru       VARCHAR(300) NULL,
+  role_kk       VARCHAR(300) NULL,
   tags          VARCHAR(255) NOT NULL DEFAULT '',     -- comma-separated: "Angular,Django REST,Web"
   url           VARCHAR(255) NULL,                     -- live demo
   repo_url      VARCHAR(255) NULL,                     -- GitHub
@@ -68,25 +68,4 @@ CREATE TABLE IF NOT EXISTS daily_uniques (
   visitors INT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Starter projects (edit or delete them in /admin). Fill in the [placeholders].
-INSERT INTO projects (slug, title_en, title_ru, title_kk, summary_en, summary_ru, summary_kk, tags, repo_url, sort_order) VALUES
-('cinetrack', 'CineTrack', 'CineTrack', 'CineTrack',
- 'Movie tracker with watchlists, ratings and reviews. Angular front end, Django REST API.',
- 'Трекер фильмов: списки, оценки и отзывы. Фронтенд на Angular, API на Django REST.',
- 'Фильм трекері: тізімдер, бағалар және пікірлер. Angular фронтенд, Django REST API.',
- 'Angular,Django REST,Web', NULL, 10),
-('object-detector', 'Object detector', 'Детектор объектов', 'Нысан детекторы',
- 'Fine-tuned YOLO for object detection. Deep Learning (CSCI1409) bonus project.',
- 'Дообученная YOLO для детекции объектов. Бонусный проект по Deep Learning (CSCI1409).',
- 'Нысандарды анықтауға арналған YOLO. Deep Learning (CSCI1409) бонус жобасы.',
- 'Python,ML,YOLO', NULL, 20),
-('stratify', 'Stratify', 'Stratify', 'Stratify',
- 'Team project built during production practice at Attractor School. [Add your role and stack]',
- 'Командный проект на производственной практике в Attractor School. [Добавьте свою роль и стек]',
- 'Attractor School өндірістік практикасындағы командалық жоба. [Рөліңіз бен стекті қосыңыз]',
- 'Team,Web', NULL, 30),
-('portswigger-labs', 'Web Security Academy labs', 'Лабораторные Web Security Academy', 'Web Security Academy зертханалары',
- 'Working through PortSwigger labs: SQL injection first.',
- 'Прохожу лабораторные PortSwigger, начиная с SQL-инъекций.',
- 'PortSwigger зертханаларын өтіп жатырмын, SQL-инъекциядан бастап.',
- 'Security,Web', NULL, 40);
+-- Projects are inserted only by setup/seed-projects.sql (run it after this file).

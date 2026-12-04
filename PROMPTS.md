@@ -1,4 +1,9 @@
-# Claude Code prompts (run in this order)
+# Claude Code prompts
+
+**Build order (decided in step 0b, because of the 6 December deadline):**
+**0 → 0b → 1 → 3 → 4 → 5 → 7 → 2 → 3b → 3c → 6 → 8**
+(the site is deployed early; interactions, badge/skill tree, CTF and the 3D avatar come after it is live).
+The sections below keep their numbers; run them in the order above.
 
 How to use:
 - Open this folder in VS Code, open Claude Code, paste ONE prompt at a time.
@@ -44,7 +49,7 @@ Build public/index.html, public/assets/css/site.css and the i18n texts, followin
 - Footer: © 2026 Alikhan Ryskulov, link to how-built.html, the build-info span from build-info.js,
   back-to-top link.
 - Put ALL visible text, alt texts, aria-labels, the title and meta description into public/i18n/en.json,
-  ru.json and kk.json (same keys; keep the keys that already exist). Write natural Russian and Kazakh.
+  ru.json and kk.json (same keys; keep only keys that the code uses). Write natural Russian and Kazakh.
   English stays in the HTML as the no-JS fallback.
 - No inline scripts, no style="" attributes (strict CSP).
 When done: list the files, tell me how to open it with Live Server (public/ folder), and list any
@@ -59,7 +64,7 @@ Commit: `feat: main page layout, dark theme and three languages`
 Create public/assets/js/effects.js, terminal.js and sound.js and load them from main.js.
 Implement interactions 1-7 and 9-12 from AGENTS.md (hero tilt, header/side dots/progress bar, reveal on
 scroll, polaroid hover, terminal, sound toggle, live status pill, lime selection + copy note, terminal
-themes + Konami code, December snow; project-card ink hover comes with the cards in the next step).
+themes + Konami code, December snow; project-card ink hover was already built in Prompt 3).
 For 9-12 look at docs/design/canvas/ (Addons, Claps, Terminal, Main boards) for BEHAVIOUR only: read
 docs/design/canvas/README.md first; do not copy their layout, fonts or text.
 Terminal replies and help text come from the i18n files and switch language with onLangChange.
@@ -78,8 +83,8 @@ Adapt public/assets/js/projects.js to the new design:
 - clicking or pressing Enter on a card opens an accessible modal (role="dialog", aria-modal, focus trap,
   Esc and backdrop close, focus returns to the card) with title, summary, "My role", tags and a
   "View on GitHub" link (target _blank, rel noopener noreferrer);
-- if /api is not reachable (Live Server, no PHP), load /data/sample-projects.json instead and show a small
-  note "Demo data";
+- if /api is not reachable (Live Server, no PHP), load /data/sample-projects.<lang>.json (en, ru, kk)
+  instead and show a small note "Demo data";
 - reload the projects when the language changes;
 - build all DOM with createElement/textContent.
 Check AC-05, AC-06, AC-10.
@@ -89,7 +94,8 @@ Commit: `feat: project cards and details modal`
 ---------------------------------------------------------------------------------------------------
 ## 3b · Lanyard badge + skill tree (in #about)
 ```
-Implement AGENTS.md interactions 13 (lanyard badge) and 14 (skill tree) inside #about, in our dark design.
+Implement AGENTS.md interactions 13 (lanyard badge) and 14 (skill tree) inside #about, in our dark design,
+in a new public/assets/js/about.js loaded from main.js.
 Read docs/design/canvas/README.md, then docs/design/canvas/Main.dc.html (badge) and SkillTree.dc.html
 for behaviour only. Put img/avatar-sitting.webp somewhere sensible in #about or #life if the badge
 replaces it. All text in the i18n files; skills only from content.md; skill-tree project nodes scroll to
@@ -125,6 +131,8 @@ Then check together with me: projects load from the API in all 3 languages, the 
 message that appears in /admin → Messages, /admin login works and locks after 5 wrong passwords,
 a visit with ?track=1 appears in /admin → Stats, no cookie is set on the public page.
 Fix anything that fails. Also add the "My role" fields (role_en/ru/kk) where they are still missing.
+Fix the admin login lockout so only wrong passwords count, keyed by IP only (not User-Agent); make /admin
+Stats use the same Almaty date as track.php instead of CURDATE().
 ```
 Commit: `feat: working back end, admin panel and stats`  (make sure config.php is NOT committed)
 
@@ -132,7 +140,8 @@ Commit: `feat: working back end, admin panel and stats`  (make sure config.php i
 ## 5 · how-built page, 404, SEO files, security headers
 ```
 1. Rewrite public/how-built.html in the same dark design and languages: describe the REAL architecture
-   (one page + PHP API + MySQL + admin + cookie-free stats + GitHub Actions + strict CSP + three.js avatar).
+   (one page + PHP API + MySQL + admin + cookie-free stats + GitHub Actions + strict CSP; describe only
+   what is built so far: the three.js avatar comes later in Prompt 6, add it to this page then).
    Remove every mention of claps, PWA/offline, filters/search and service workers (dropped features).
 2. Restyle public/404.html in the same design (translated).
 3. Check sitemap.xml, robots.txt and the Open Graph tags on index.html (og-image.png, title, description).
@@ -170,6 +179,7 @@ Walk me through the first automatic deploy:
 1. create the MySQL database on InfinityFree, run setup/schema.sql and setup/seed-projects.sql in phpMyAdmin;
 2. upload public/api/config.php (real values, debug = false) once by FTP to htdocs/api/;
 3. create the admin password on the server with setup/hash.php, then delete htdocs/setup/;
+   Upload public/setup/hash.php by FTP yourself (CI skips it), use it, then delete it.
 4. add GitHub secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (tell me exactly where to click);
 5. delete InfinityFree's default htdocs/index2.html;
 6. push to main and explain each step of the Actions run; fix anything the check job reports.

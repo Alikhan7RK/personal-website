@@ -1,0 +1,67 @@
+{
+  "lang": "ru",
+  "projects": [
+    {
+      "slug": "nutriscan",
+      "title": "NutriScan",
+      "summary": "Трекер питания с распознаванием еды по фото. Модель ResNet-18, обученная на Food-101 и Central Asian Food Dataset, распознаёт 28 блюд, включая плов, манты, баурсаки и бешбармак, и добавляет калории и БЖУ в дневник питания. Три языка. Командный проект (2 человека, вместе с Нурасылом), Basics of Information Systems, 2026.",
+      "role": "ML-модель, бэкенд и фронтенд",
+      "tags": [
+        "Angular",
+        "Django REST Framework",
+        "PyTorch",
+        "SQLite"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/BISproject",
+      "image": null,
+      "updated": null
+    },
+    {
+      "slug": "movie-tracker",
+      "title": "Movie Tracker (CineTrack)",
+      "summary": "Full-stack приложение, где можно смотреть каталог фильмов, писать отзывы и вести список «к просмотру», со входом через JWT, светлой и тёмной темами и CI. Командный проект по Web Development.",
+      "role": "Участник команды; продолжил разработку до версии v1.0",
+      "tags": [
+        "Angular",
+        "Django REST Framework"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/Movie-Tracker",
+      "image": null,
+      "updated": null
+    },
+    {
+      "slug": "wildlife-detection",
+      "title": "Детекция африканских животных",
+      "summary": "Дообучил YOLO11n для обнаружения буйвола, слона, носорога и зебры. Результат на тестовой выборке: mAP@0.50 = 0.971. Бонусный проект по Deep Learning, 2026.",
+      "role": "Единственный разработчик – подготовил датасет, обучил и дообучил модель, оценил результаты и написал отчёт.",
+      "tags": [
+        "Python",
+        "Ultralytics YOLO",
+        "Google Colab"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/csci1409-object-detection",
+      "image": null,
+      "updated": null
+    },
+    {
+      "slug": "smart-campus",
+      "title": "Smart Campus: проверка свободных аудиторий",
+      "summary": "Проверяет, свободна ли аудитория кампуса в выбранный промежуток времени, по протестированным правилам бронирования. Практика по Software Engineering.",
+      "role": "Ведущий разработчик – написал требования и правила бронирования, создал приложение с помощью ИИ-ассистентов (Bolt.new, Claude), написал 58 модульных тестов и вёл Git-процесс (issues, ветки, pull requests, код-ревью с товарищем по команде).",
+      "tags": [
+        "TypeScript",
+        "React",
+        "Vite",
+        "Tailwind",
+        "unit tests"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/smart-campus-practice-12",
+      "image": null,
+      "updated": null
+    }
+  ]
+}

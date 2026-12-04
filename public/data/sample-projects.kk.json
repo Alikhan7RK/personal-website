@@ -1,0 +1,67 @@
+{
+  "lang": "kk",
+  "projects": [
+    {
+      "slug": "nutriscan",
+      "title": "NutriScan",
+      "summary": "Тағамды фото арқылы танитын тамақтану трекері. Food-101 және Central Asian Food Dataset деректерінде оқытылған ResNet-18 моделі 28 тағамды, соның ішінде палау, манты, бауырсақ және бешбармақты таниды, калория мен макронутриенттерді күнделікке қосады. Үш тілде. Командалық жоба (2 адам, Нұрасылмен бірге), Basics of Information Systems, 2026.",
+      "role": "ML моделі, бэкенд және фронтенд",
+      "tags": [
+        "Angular",
+        "Django REST Framework",
+        "PyTorch",
+        "SQLite"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/BISproject",
+      "image": null,
+      "updated": null
+    },
+    {
+      "slug": "movie-tracker",
+      "title": "Movie Tracker (CineTrack)",
+      "summary": "Фильмдерді қарап шығуға, пікір жазуға және көретін фильмдер тізімін жүргізуге арналған full-stack қосымша: JWT арқылы кіру, ашық және қараңғы тақырыптар, CI. Web Development пәні бойынша командалық жоба.",
+      "role": "Команда мүшесі; жобаны v1.0 нұсқасына дейін дамытуды жалғастырдым",
+      "tags": [
+        "Angular",
+        "Django REST Framework"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/Movie-Tracker",
+      "image": null,
+      "updated": null
+    },
+    {
+      "slug": "wildlife-detection",
+      "title": "Африка жануарларын анықтау",
+      "summary": "YOLO11n моделін буйвол, піл, мүйізтұмсық және зебраны анықтауға қосымша оқыттым. Тест нәтижесі: mAP@0.50 = 0.971. Deep Learning пәні бойынша бонустық жоба, 2026.",
+      "role": "Жалғыз әзірлеуші – деректер жинағын дайындадым, модельді оқытып, қосымша баптадым, нәтижелерді бағалап, есеп жаздым.",
+      "tags": [
+        "Python",
+        "Ultralytics YOLO",
+        "Google Colab"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/csci1409-object-detection",
+      "image": null,
+      "updated": null
+    },
+    {
+      "slug": "smart-campus",
+      "title": "Smart Campus: бос аудиторияларды тексеру",
+      "summary": "Кампустағы аудиторияның таңдалған уақыт аралығында бос екенін тексерілген брондау ережелері бойынша анықтайды. Software Engineering пәні бойынша практика.",
+      "role": "Жетекші әзірлеуші – талаптар мен брондау ережелерін жаздым, қосымшаны ЖИ көмекшілерімен (Bolt.new, Claude) жасадым, 58 модульдік тест жаздым және Git жұмыс процесін жүргіздім (issues, тармақтар, pull requests, командаласпен код-ревью).",
+      "tags": [
+        "TypeScript",
+        "React",
+        "Vite",
+        "Tailwind",
+        "unit tests"
+      ],
+      "url": null,
+      "repo": "https://github.com/Alikhan7RK/smart-campus-practice-12",
+      "image": null,
+      "updated": null
+    }
+  ]
+}

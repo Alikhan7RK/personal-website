@@ -53,7 +53,7 @@ daily_visitors / daily_uniques
 
 **Clap:** click → UI +1 instantly → after 600 ms of no clicks, `POST /api/claps.php {slug, count}` → same-origin check → rate limit → transaction: lock today's `clap_log` row, add `min(count, 10 - already)` → update `claps.total` → respond `{total, mine}` → UI corrects itself.
 
-**Language switch:** click ҚАЗ → `setLang('kk')` → fetch `kk.json` (cached after the first time) → replace all `[data-i18n]` texts → `langchange` event → `projects.js` refetches `projects.php?lang=kk`.
+**Language switch:** click KZ → `setLang('kk')` → fetch `kk.json` (cached after the first time) → replace all `[data-i18n]` texts → `langchange` event → `projects.js` refetches `projects.php?lang=kk`.
 
 **Offline:** the service worker serves cached pages and the last `projects.php` response (header `X-From-Cache: 1` → the page shows an "offline" notice).
 

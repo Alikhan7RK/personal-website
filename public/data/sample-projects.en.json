@@ -4,17 +4,18 @@
     {
       "slug": "nutriscan",
       "title": "NutriScan",
-      "summary": "Nutrition tracker with AI food photo recognition. A ResNet-18 model recognises 28 dishes, including plov, manty, baursak and beshbarmak, and adds calories and macros to a daily log. Team project (2 people), Basics of Information Systems, 2026.",
+      "summary": "Nutrition tracker with AI food photo recognition. A ResNet-18 model trained on Food-101 and the Central Asian Food Dataset recognises 28 dishes, including plov, manty, baursak and beshbarmak, and adds calories and macros to a daily log. Three languages. Team project (2 people, with Nurasyl), Basics of Information Systems, 2026.",
       "role": "ML model, backend and frontend",
       "tags": [
         "Angular",
-        "Django REST",
+        "Django REST Framework",
         "PyTorch",
         "SQLite"
       ],
       "url": null,
       "repo": "https://github.com/Alikhan7RK/BISproject",
-      "image": null
+      "image": null,
+      "updated": null
     },
     {
       "slug": "movie-tracker",
@@ -23,42 +24,44 @@
       "role": "Team member; I continued developing it to v1.0",
       "tags": [
         "Angular",
-        "Django REST",
-        "JWT",
-        "CI"
+        "Django REST Framework"
       ],
       "url": null,
       "repo": "https://github.com/Alikhan7RK/Movie-Tracker",
-      "image": null
+      "image": null,
+      "updated": null
     },
     {
       "slug": "wildlife-detection",
       "title": "African Wildlife Object Detection",
       "summary": "Fine-tuned YOLO11n to detect buffalo, elephant, rhino and zebra. Test result: mAP@0.50 = 0.971. Deep Learning bonus project, 2026.",
-      "role": "TODO_ROLE",
+      "role": "Sole developer – prepared the dataset, trained and fine-tuned the model, evaluated results and wrote the report.",
       "tags": [
         "Python",
-        "YOLO",
-        "Computer Vision"
+        "Ultralytics YOLO",
+        "Google Colab"
       ],
       "url": null,
       "repo": "https://github.com/Alikhan7RK/csci1409-object-detection",
-      "image": null
+      "image": null,
+      "updated": null
     },
     {
       "slug": "smart-campus",
       "title": "Smart Campus Room Availability Checker",
       "summary": "Checks whether a campus room is free for a time window using tested booking rules. Software Engineering practice.",
-      "role": "TODO_ROLE",
+      "role": "Lead developer – wrote the requirements and booking rules, built the app with AI assistants (Bolt.new, Claude), wrote 58 unit tests, and ran the Git workflow (issues, branches, pull requests, code review with a teammate).",
       "tags": [
         "TypeScript",
         "React",
         "Vite",
-        "Tests"
+        "Tailwind",
+        "unit tests"
       ],
       "url": null,
       "repo": "https://github.com/Alikhan7RK/smart-campus-practice-12",
-      "image": null
+      "image": null,
+      "updated": null
     }
   ]
 }

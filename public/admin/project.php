@@ -47,8 +47,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $errors['title_en'] = 'English title is required (max 120 characters).';
     }
     foreach (['role_en', 'role_ru', 'role_kk'] as $r) {
-        if (mb_strlen($p[$r]) > 160) {
-            $errors[$r] = 'Max 160 characters.';
+        if (mb_strlen($p[$r]) > 300) {
+            $errors[$r] = 'Max 300 characters.';
         }
     }
     foreach (['url', 'repo_url', 'image_url'] as $u) {
@@ -126,13 +126,13 @@ admin_header($id ? 'Edit project' : 'New project', 'projects');
     <fieldset>
       <legend>My role</legend>
       <div class="row3">
-        <div><label for="role_en">English</label><input id="role_en" name="role_en" value="<?= e($p['role_en']) ?>" maxlength="160"><?= field_error($errors, 'role_en') ?></div>
-        <div><label for="role_ru">Русский</label><input id="role_ru" name="role_ru" value="<?= e($p['role_ru']) ?>" maxlength="160"><?= field_error($errors, 'role_ru') ?></div>
-        <div><label for="role_kk">Қазақша</label><input id="role_kk" name="role_kk" value="<?= e($p['role_kk']) ?>" maxlength="160"><?= field_error($errors, 'role_kk') ?></div>
+        <div><label for="role_en">English</label><input id="role_en" name="role_en" value="<?= e($p['role_en']) ?>" maxlength="300"><?= field_error($errors, 'role_en') ?></div>
+        <div><label for="role_ru">Русский</label><input id="role_ru" name="role_ru" value="<?= e($p['role_ru']) ?>" maxlength="300"><?= field_error($errors, 'role_ru') ?></div>
+        <div><label for="role_kk">Қазақша</label><input id="role_kk" name="role_kk" value="<?= e($p['role_kk']) ?>" maxlength="300"><?= field_error($errors, 'role_kk') ?></div>
       </div>
     </fieldset>
 
-    <label for="tags">Tags (comma-separated, used for the filter buttons)</label>
+    <label for="tags">Tags (comma-separated)</label>
     <input id="tags" name="tags" value="<?= e($p['tags']) ?>" placeholder="Angular, Django REST, Security">
 
     <div class="row3">

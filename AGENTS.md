@@ -23,17 +23,20 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
     track.js            EXISTS: one sendBeacon per page view, skipped for DNT/GPC and on localhost
     build-info.js       EXISTS: shows version + commit from /build-info.json in the footer
     effects.js          NEW: reveal on scroll, header/side-dots/progress bar, hero tilt, ink hover, polaroids
+    about.js            NEW: #about lanyard badge (13) and skill tree (14)
     terminal.js         NEW: Playground terminal
     sound.js            NEW: sound toggle (Web Audio clicks, off by default)
     avatar3d.js         NEW (later prompt): 3D mini-me with three.js
     vendor/             three.module.min.js + three.core.min.js + three-LICENSE.txt (only library allowed)
   i18n/en.json ru.json kk.json   all UI text (same keys in all three)
+  data/                 sample-projects.en.json, .ru.json, .kk.json: demo projects for Live Server
+                        (same format as /api/projects.php?lang=; same data as setup/seed-projects.sql)
   img/                  WebP photos and avatar cutouts (EXIF removed)
   api/                  PHP JSON endpoints: _lib.php, projects.php, contact.php, track.php, config.example.php
                         (config.php exists only on the server and locally; it is git-ignored)
   admin/                PHP admin panel: login, projects CRUD, messages, stats
   setup/hash.php        one-time password-hash helper (never deployed by CI)
-setup/schema.sql, setup/seed-projects.sql, setup/sample-projects.json   database + seed + local fallback data
+setup/schema.sql, setup/seed-projects.sql   database tables + the 4 projects (seed is the only place projects are inserted)
 docs/                   design mockups (docs/design), ADRs (docs/adr), architecture notes, AI log
 .github/workflows/deploy.yml   checks + FTP deploy on push to main
 content.md              THE source of truth for every fact on the site
@@ -121,11 +124,13 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - UTF-8 everywhere; Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і) must display correctly.
 
 ## Commands
-- Local (front end only): VS Code Live Server on public/ — projects fall back to setup/sample-projects.json
-  copied to public/data/sample-projects.json when /api is not reachable.
+- Local (front end only): VS Code Live Server with public/ as the root folder. When /api is not reachable,
+  projects load from public/data/sample-projects.<lang>.json (en, ru, kk), so they switch language too.
+  If you change a project, update setup/seed-projects.sql AND all three sample files.
 - Local (full): XAMPP/Laragon → create DB, run setup/schema.sql then setup/seed-projects.sql,
   copy public/api/config.example.php → config.php, then: php -S localhost:8000 -t public
 - Checks: npx html-validate "public/**/*.html"; php -l on every .php; Lighthouse in Chrome DevTools.
+  `npm run check:php` lints every .php in public/ and works in PowerShell, cmd and Git Bash (needs php on PATH).
 - Deploy: push to main → GitHub Actions (check job, then FTP upload of public/ to /htdocs/).
 
 ## Conventions
@@ -145,6 +150,6 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - AC-10/11 Full keyboard navigation with visible focus (modal, terminal, admin); meaningful alt text.
 - AC-12 With prefers-reduced-motion, no animation, tilt, cursor or 3D motion runs.
 - AC-13 /admin requires login; wrong password 5 times locks login for 15 minutes; forms reject missing CSRF tokens.
-- AC-14 A visit is counted in /admin → Stats without any cookie being set.
+- AC-14 A visit is counted in /admin → Stats without any cookie set by our own code.
 - AC-15 The lanyard badge, skill tree and CTF panel work with keyboard only and on a phone.
 - AC-16 Each of the 5 CTF flags can be found and is accepted; a wrong flag shows a translated message.

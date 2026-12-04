@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "php -S localhost:8000 -t public",
     "check:html": "npx --yes html-validate@8 \"public/**/*.html\"",
-    "check:php": "find public -name '*.php' -exec php -l {} \\;",
+    "check:php": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');let bad=0;const walk=(d)=>fs.readdirSync(d,{withFileTypes:true}).forEach((e)=>{const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.php')){const r=cp.spawnSync('php',['-l',f],{stdio:'inherit'});if(r.error){console.error('php not found: install PHP 8 and add it to PATH');process.exit(1)}if(r.status)bad=1}});walk('public');process.exit(bad)\"",
     "check": "npm run check:php && npm run check:html"
   }
 }

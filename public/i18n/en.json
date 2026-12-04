@@ -1,8 +1,6 @@
 {
   "meta": {
     "title_home": "Alikhan Ryskulov · Information Systems student",
-    "title_projects": "Projects · Alikhan Ryskulov",
-    "title_contact": "Contact · Alikhan Ryskulov",
     "title_how": "How this site is built · Alikhan Ryskulov",
     "description": "Portfolio of Alikhan Ryskulov, Information Systems student at KBTU, Almaty."
   },
@@ -14,19 +12,7 @@
     "skip": "Skip to content",
     "language": "Language"
   },
-  "home": {
-    "kicker": "Almaty · KBTU · Information Systems",
-    "title": "Hi, I'm Alikhan.",
-    "intro": "I build web apps with Angular and Django REST, and practise web security in PortSwigger labs.",
-    "cta_projects": "See my projects",
-    "cta_contact": "Contact me"
-  },
   "projects": {
-    "title": "Projects",
-    "intro": "Filter by technology or just start typing.",
-    "search_label": "Search projects",
-    "search_placeholder": "Search: angular, security, movie…",
-    "filter_label": "Filter by tag",
     "all": "All",
     "showing": "Showing {shown} of {total}",
     "empty": "Nothing matches. Try another word or tag.",
@@ -37,12 +23,6 @@
     "offline_note": "You're offline: showing the last saved version."
   },
   "contact": {
-    "title": "Contact",
-    "intro": "Questions, internship offers or feedback on a project: write here and I'll answer by email.",
-    "name": "Your name",
-    "email": "Email",
-    "message": "Message",
-    "send": "Send message",
     "sending": "Sending…",
     "sent": "Thanks! Your message was sent.",
     "errors": {
