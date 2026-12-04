@@ -411,6 +411,17 @@ button, input, textarea { font: inherit; color: inherit; }
   letter-spacing: .02em;
   white-space: nowrap;
 }
+.tag-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: .15em;
+  vertical-align: -.17em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .tag-code     { top: 12%; left: -4%; font-family: var(--mono); }
 .tag-football { top: 20%; right: -6%; }
 .tag-city     { bottom: 22%; left: -8%; }
@@ -423,7 +434,8 @@ button, input, textarea { font: inherit; color: inherit; }
 
 .scroll-hint {
   position: absolute;
-  left: var(--gutter);
+  /* Same left edge as the hero text inside .container (max-width + gutter). */
+  left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
   bottom: 1.25rem;
   display: none;
   flex-direction: column;
@@ -446,7 +458,11 @@ button, input, textarea { font: inherit; color: inherit; }
   .hero-visual { order: 0; width: min(100%, 460px, 58vh); }
   .hero-actions { justify-content: flex-start; }
   .hero-name { font-size: clamp(4rem, 8.4vw, 7.25rem); }
-  .scroll-hint { display: flex; left: 1.5rem; }
+  .scroll-hint { display: flex; }
+}
+/* 850–1280px: the text column is narrow, so the outlined surname would reach the avatar. */
+@media (min-width: 850px) and (max-width: 1279.98px) {
+  .hero-name { font-size: clamp(3.25rem, 6.8vw, 5.5rem); }
 }
 
 /* ---------- Projects (cards are rendered by projects.js) ---------- */
