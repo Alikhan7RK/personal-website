@@ -9,26 +9,39 @@ DirectoryIndex index.html index.php
 # 404.html uses only root-relative links (/assets/..., /i18n/...), so it works at any depth.
 ErrorDocument 404 /404.html
 
-# ---- Force HTTPS ----
+# ---- Force HTTPS (not on localhost / XAMPP, which has no certificate) ----
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 
 # ---- Never serve secrets or internal files over the web ----
-# Vendored PHP libraries (PHPMailer) are only included by our endpoints, never requested directly.
-# (api/lib/.htaccess denies everything too, in case mod_rewrite is off.)
+# api/lib/: vendored PHP libraries (PHPMailer), only included by our endpoints
+#           (api/lib/.htaccess denies everything too, in case mod_rewrite is off).
+# setup/:   the one-time password-hash helper; CI never uploads it, this blocks it if it is copied by hand.
+#           (php -S ignores .htaccess, so it still works on the local PHP server.)
 <IfModule mod_rewrite.c>
-  RewriteRule ^api/lib(/|$) - [F,L]
+  RewriteRule ^(api/lib|setup)(/|$) - [F,L]
 </IfModule>
+# Secrets, private includes (_lib.php, _auth.php, …), SQL dumps and Markdown notes:
 <FilesMatch "^(config\.php|config\.example\.php|_.*\.php|.*\.sql|.*\.md)$">
   Require all denied
 </FilesMatch>
+<FilesMatch "^hash\.php$">
+  Require all denied
+</FilesMatch>
+# Dotfiles (.htaccess, .env, .git*, …) and anything inside a dot-folder such as /.git/,
+# except /.well-known/ (used to verify the domain for the SSL certificate):
 <FilesMatch "^\.">
   Require all denied
 </FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule (^|/)\. - [F,L]
+</IfModule>
 
 # ---- Security headers (check the grade at https://securityheaders.com) ----
 <IfModule mod_headers.c>

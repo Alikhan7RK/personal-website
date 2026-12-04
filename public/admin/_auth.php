@@ -67,7 +67,10 @@ function csrf_field(): string
 function check_csrf(): void
 {
     $sent = (string)($_POST['csrf'] ?? '');
-    if (!hash_equals($_SESSION['csrf'] ?? '', $sent)) {
+    $known = (string)($_SESSION['csrf'] ?? '');
+    // Both must be non-empty: otherwise a fresh session (no token yet) would accept a missing token,
+    // because hash_equals('', '') is true.
+    if ($sent === '' || $known === '' || !hash_equals($known, $sent)) {
         http_response_code(400);
         exit('Invalid form token. Go back, reload the page and try again.');
     }

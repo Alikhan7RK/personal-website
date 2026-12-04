@@ -89,9 +89,12 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./public/
           server-dir: /htdocs/
-          # config.php is created once by hand on the server; never overwrite or delete it
+          # Paths are relative to local-dir (./public/).
+          # config.php is created once by hand on the server; never overwrite or delete it.
+          # setup/ (= public/setup/, the password-hash helper) is for local use only and is never uploaded.
           exclude: |
             **/.git*
             **/.git*/**
             api/config.php
+            setup
             setup/**
