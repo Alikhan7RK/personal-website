@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture the flag mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4ADE9B}a:hover{color:#A7F3D0}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.pop{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both}
+.b{transition:background .2s,border-color .2s}.b:hover{border-color:#4ADE9B}
+@media (prefers-reduced-motion: reduce){.pop{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 980px; overflow: hidden; background: #0B1020; color: #E6EDF7; font-family: 'Space Grotesk', system-ui, sans-serif">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 64px; border-bottom: 1px solid #1E293B; font-family: 'JetBrains Mono', monospace; font-size: 13px">
+    <div style="display: flex; align-items: center; gap: 24px">
+      <a href="Main.dc.html" style="text-decoration: none">← back to site</a>
+      <span style="color: #93A1B8">Prototype 3 · capture the flag mode</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="font-weight: 600; letter-spacing: .08em">FLAGS {{ count }}/5</span>
+      <span aria-hidden="true" style="display: flex; gap: 5px">
+        <sc-for list="{{ pips }}" as="p" hint-placeholder-count="5"><span style="{{ p }}"></span></sc-for>
+      </span>
+      <button class="b" onClick="{{ reset }}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #334155; background: transparent; color: #E6EDF7; font: 13px 'JetBrains Mono', monospace; cursor: pointer">reset</button>
+    </div>
+  </header>
+
+  <section style="padding: 34px 64px 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px">
+    <div>
+      <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #93A1B8">// decrypting identity…</p>
+      <h1 onMouseEnter="{{ replay }}" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 60px; font-weight: 600; letter-spacing: -0.02em; color: #F1F5FB">{{ name }}</h1>
+      <p style="margin: 14px 0 0; font-size: 18px; color: #C9D6F2; max-width: 640px">This portfolio is a small capture-the-flag game. Five flags are hidden on the page. Find them all to unlock my contacts.</p>
+    </div>
+    <button class="b" onClick="{{ replay }}" style="flex-shrink: 0; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid #334155; background: #111827; color: #E6EDF7; font: 600 14px 'JetBrains Mono', monospace; cursor: pointer">decrypt again</button>
+  </section>
+
+  <sc-if value="{{ won }}" hint-placeholder-val="{{ false }}">
+    <div class="pop" role="status" style="margin: 22px 64px 0; padding: 16px 22px; border-radius: 14px; background: #4ADE9B; color: #0B1020; display: flex; justify-content: space-between; align-items: center; gap: 20px; font-weight: 700; font-size: 18px">
+      <span>5/5 — you'd pass my interview. Contacts unlocked.</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">github.com/Alikhan7RK · [YOUR EMAIL]</span>
+    </div>
+  </sc-if>
+
+  <section style="padding: 26px 64px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+
+    <article style="background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">01 · VIEW SOURCE</p>
+      <p style="margin: 0; font-size: 16px; color: #C9D6F2">Developers leave notes in places visitors never look.</p>
+      <button class="b" onClick="{{ showSource }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #334155; background: #0B1020; color: #E6EDF7; font: 13px 'JetBrains Mono', monospace; cursor: pointer">view page source</button>
+      <sc-if value="{{ srcOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 12px 14px; border-radius: 10px; background: #0B1020; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #93A1B8">&lt;footer&gt;<br>&#160;&#160;&lt;!-- TODO remove: <button onClick="{{ claim1 }}" style="{{ f1 }}">AR{view_source_first}</button> --&gt;<br>&lt;/footer&gt;</div>
+      </sc-if>
+    </article>
+
+    <article style="background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">02 · ENCODED ≠ ENCRYPTED</p>
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #FBBF24; word-break: break-all">{{ b64 }}</p>
+      <button class="b" onClick="{{ decode64 }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #334155; background: #0B1020; color: #E6EDF7; font: 13px 'JetBrains Mono', monospace; cursor: pointer">atob()</button>
+      <sc-if value="{{ b64Open }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ claim2 }}" style="{{ f2 }}">AR{base64_is_not_encryption}</button>
+      </sc-if>
+    </article>
+
+    <article style="background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">03 · CAESAR SAYS HI</p>
+      <p style="margin: 0; font-size: 16px; color: #C9D6F2">Every letter moved the same number of steps. Turn the dial.</p>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button class="b" onClick="{{ shiftDown }}" aria-label="Shift minus one" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #334155; background: #0B1020; color: #E6EDF7; font: 600 18px 'JetBrains Mono', monospace; cursor: pointer">−</button>
+        <span style="min-width: 86px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #93A1B8">shift {{ shift }}</span>
+        <button class="b" onClick="{{ shiftUp }}" aria-label="Shift plus one" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #334155; background: #0B1020; color: #E6EDF7; font: 600 18px 'JetBrains Mono', monospace; cursor: pointer">+</button>
+        <span style="{{ caesarStyle }}">{{ caesar }}</span>
+      </div>
+      <sc-if value="{{ caesarOk }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ claim3 }}" style="{{ f3 }}">AR{caesar_says_hi}</button>
+      </sc-if>
+    </article>
+
+    <article style="background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">04 · /robots.txt</p>
+      <div style="padding: 12px 14px; border-radius: 10px; background: #0B1020; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #C9D6F2">User-agent: *<br>Disallow: <button onClick="{{ openVault }}" style="padding: 0; border: 0; background: none; color: #60A5FA; text-decoration: underline; font: inherit; cursor: pointer">/vault</button></div>
+      <sc-if value="{{ vaultOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #93A1B8">GET /vault → 200 OK <button onClick="{{ claim4 }}" style="{{ f4 }}">AR{robots_are_not_bouncers}</button></div>
+      </sc-if>
+    </article>
+  </section>
+
+  <footer style="position: absolute; left: 64px; right: 64px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #93A1B8">
+    <span>© 2026 Alikhan Ryskulov · built in Almaty <button onClick="{{ claim5 }}" aria-label="Something looks odd here" style="{{ dot }}">·</button></span>
+    <span>hint: the last flag is hiding in this footer</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { got: [false, false, false, false, false], dec: 0, srcOpen: false, b64Open: false, vaultOpen: false, shift: 0 };
+    this.target = 'ALIKHAN RYSKULOV';
+  }
+  componentDidMount() { this.startDecode(); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  startDecode() {
+    clearInterval(this.iv);
+    this.setState({ dec: 0 });
+    this.iv = setInterval(() => {
+      const d = this.state.dec + 0.34;
+      if (d >= this.target.length) { clearInterval(this.iv); this.setState({ dec: this.target.length }); }
+      else this.setState({ dec: d });
+    }, 40);
+  }
+  claim(i) { this.setState((s) => { const g = s.got.slice(); g[i] = true; return { got: g }; }); }
+  rot(str, n) { return str.replace(/[a-z]/gi, (ch) => { const b = ch <= 'Z' ? 65 : 97; return String.fromCharCode(((ch.charCodeAt(0) - b + n) % 26 + 26) % 26 + b); }); }
+  renderVals() {
+    const g = this.state.got;
+    const count = g.filter(Boolean).length;
+    const glyphs = '!<>-_\\/[]{}=+*^?#01ABCDEF';
+    const k = Math.floor(this.state.dec);
+    let name = '';
+    for (let i = 0; i < this.target.length; i++) {
+      const ch = this.target[i];
+      name += i < k || ch === ' ' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)];
+    }
+    const flagStyle = (on) => `align-self: flex-start; padding: 6px 12px; border-radius: 8px; border: 1px solid ${on ? '#4ADE9B' : '#FBBF24'}; background: ${on ? '#4ADE9B' : 'transparent'}; color: ${on ? '#0B1020' : '#FBBF24'}; font: 600 13px 'JetBrains Mono', monospace; cursor: pointer`;
+    const cipher = this.rot('AR{caesar_says_hi}', 3);
+    const shown = this.rot(cipher, -this.state.shift);
+    const ok = ((this.state.shift % 26) + 26) % 26 === 3;
+    let b64 = 'QVJ7YmFzZTY0X2lzX25vdF9lbmNyeXB0aW9ufQ==';
+    try { b64 = btoa('AR{base64_is_not_encryption}'); } catch (e) {}
+    return {
+      name, count, won: count === 5,
+      pips: g.map((on) => `width: 12px; height: 16px; border-radius: 3px; background: ${on ? '#4ADE9B' : '#1E293B'}; border: 1px solid ${on ? '#4ADE9B' : '#334155'}`),
+      reset: () => { this.setState({ got: [false, false, false, false, false], srcOpen: false, b64Open: false, vaultOpen: false, shift: 0 }); this.startDecode(); },
+      replay: () => { if (this.state.dec >= this.target.length) this.startDecode(); },
+      srcOpen: this.state.srcOpen, b64Open: this.state.b64Open, vaultOpen: this.state.vaultOpen,
+      showSource: () => this.setState({ srcOpen: !this.state.srcOpen }),
+      decode64: () => this.setState({ b64Open: true }),
+      openVault: () => this.setState({ vaultOpen: true }),
+      b64, shift: this.state.shift, caesar: shown, caesarOk: ok,
+      caesarStyle: `font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 600; color: ${ok ? '#4ADE9B' : '#FBBF24'}`,
+      shiftUp: () => this.setState({ shift: this.state.shift + 1 }),
+      shiftDown: () => this.setState({ shift: this.state.shift - 1 }),
+      f1: flagStyle(g[0]).replace('align-self: flex-start; ', '') + '; margin: 0 4px', f2: flagStyle(g[1]), f3: flagStyle(g[2]), f4: flagStyle(g[3]),
+      claim1: () => this.claim(0), claim2: () => this.claim(1), claim3: () => this.claim(2), claim4: () => this.claim(3), claim5: () => this.claim(4),
+      dot: `width: 24px; height: 24px; padding: 0; margin-left: 2px; border: 0; border-radius: 50%; background: transparent; color: ${g[4] ? '#4ADE9B' : '#93A1B8'}; font: 600 18px 'JetBrains Mono', monospace; cursor: pointer; text-shadow: ${g[4] ? '0 0 10px #4ADE9B' : 'none'}`
+    };
+  }
+}
+</script>
+</body>
+</html>

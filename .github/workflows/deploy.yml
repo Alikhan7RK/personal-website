@@ -1,0 +1,97 @@
+# Check & deploy
+# On every push to main: lint PHP, validate HTML, check links, run Lighthouse,
+# and only if all of that passes, upload public/ to InfinityFree over FTP.
+#
+# One-time setup: GitHub repo → Settings → Secrets and variables → Actions → New repository secret
+#   FTP_SERVER    e.g. ftpupload.net        (InfinityFree control panel → FTP Details)
+#   FTP_USERNAME  e.g. if0_12345678
+#   FTP_PASSWORD  your hosting account password (the one shown in FTP Details)
+
+name: Check & deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:   # adds a "Run workflow" button in the Actions tab
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Quality checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP syntax check
+        run: |
+          set -e
+          find public -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate HTML
+        run: npx --yes html-validate@8 "public/**/*.html"
+
+      - name: Check JSON files
+        run: |
+          for f in public/i18n/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"
+          done
+
+      - name: Check links (no broken internal links)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir "${{ github.workspace }}/public" "public/**/*.html"
+          fail: true
+
+      - name: Lighthouse audit
+        run: npx --yes @lhci/cli@0.14.x autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+  deploy:
+    name: Deploy to InfinityFree
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so we can count commits for the version number
+
+      - name: Write build-info.json
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          cat > public/build-info.json <<EOF
+          {
+            "version": "${VERSION}",
+            "commit": "${GITHUB_SHA}",
+            "commit_url": "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}",
+            "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "run_url": "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
+            "commits": $(git rev-list --count HEAD)
+          }
+          EOF
+          cat public/build-info.json
+
+      - name: Upload over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./public/
+          server-dir: /htdocs/
+          # config.php is created once by hand on the server; never overwrite or delete it
+          exclude: |
+            **/.git*
+            **/.git*/**
+            api/config.php
+            setup/**

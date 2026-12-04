@@ -1,0 +1,9 @@
+# secrets: never commit
+public/api/config.php
+.env
+
+# local stuff
+node_modules/
+.lighthouseci/
+.DS_Store
+Thumbs.db

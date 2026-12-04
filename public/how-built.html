@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title_how">Alikhan Ryskulov</title>
+<meta name="description" content="Portfolio of Alikhan Ryskulov, Information Systems student at KBTU, Almaty." data-i18n-attr="content:meta.description">
+<meta name="theme-color" content="#0B1020">
+<link rel="canonical" href="https://alikhan-ryskulov.wuaze.com/how-built.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alikhan Ryskulov">
+<meta property="og:description" content="Information Systems student at KBTU. Angular, Django REST, web security.">
+<meta property="og:url" content="https://alikhan-ryskulov.wuaze.com/">
+<meta property="og:image" content="https://alikhan-ryskulov.wuaze.com/icons/og-image.png">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/main.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
+<div class="container">
+  <header class="site-header">
+    <a class="logo" href="/" aria-label="Alikhan Ryskulov, home">AR</a>
+    <nav class="nav" aria-label="Main"><a href="/" data-i18n="nav.home">Home</a><a href="/projects.html" data-i18n="nav.projects">Projects</a><a href="/contact.html" data-i18n="nav.contact">Contact</a><a href="/how-built.html" aria-current="page" data-i18n="nav.how">How it's built</a></nav>
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.language">
+      <button type="button" data-lang="kk" aria-pressed="false" lang="kk">ҚАЗ</button>
+      <button type="button" data-lang="ru" aria-pressed="false" lang="ru">RU</button>
+      <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+    </div>
+  </header>
+  <main id="main">
+    <p class="kicker">Documentation</p>
+    <h1>How this site is built</h1>
+    <p class="lead">This page explains the engineering behind the portfolio: the stack, how code gets from my laptop to the server, how it's protected, and why I made each decision.</p>
+
+    <h2 id="stack">Stack</h2>
+    <table class="plain">
+      <thead><tr><th scope="col">Layer</th><th scope="col">Technology</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><td>Front end</td><td>HTML, CSS, vanilla JavaScript (ES modules)</td><td>No build step needed, fast to load, works on any static host.</td></tr>
+        <tr><td>Back end</td><td>PHP 8 + PDO (prepared statements)</td><td>InfinityFree's free hosting runs PHP, not Node or Python.</td></tr>
+        <tr><td>Database</td><td>MySQL (utf8mb4)</td><td>Included with the hosting; stores projects, claps, messages and stats.</td></tr>
+        <tr><td>Hosting</td><td>InfinityFree · alikhan-ryskulov.wuaze.com</td><td>Free, with HTTPS, PHP and MySQL.</td></tr>
+        <tr><td>CI/CD</td><td>GitHub Actions → FTP</td><td>Every push to <code>main</code> is checked and deployed automatically.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="architecture">Architecture</h2>
+    <div class="arch">
+      <div class="box"><h3>Browser</h3><p>Static pages + JS modules: i18n, projects filter and search, claps, contact form, stats beacon, service worker for offline use.</p></div>
+      <div class="box"><h3>PHP API · /api</h3><p><code>projects.php</code>, <code>claps.php</code>, <code>contact.php</code>, <code>track.php</code>. JSON in, JSON out. Rate limits and same-origin checks on every write.</p></div>
+      <div class="box"><h3>MySQL</h3><p>8 tables. No IP addresses stored: visitors are anonymous daily hashes that can't be reversed.</p></div>
+      <div class="box"><h3>Admin · /admin</h3><p>Login with a hashed password, sessions, CSRF tokens. I add and edit projects here and the site updates by itself.</p></div>
+      <div class="box"><h3>i18n · /i18n/*.json</h3><p>One translation file per language (ҚАЗ / RU / EN). Pages contain keys, not copied text.</p></div>
+      <div class="box"><h3>PWA · /sw.js</h3><p>A service worker caches pages so the site opens offline and can be installed like an app.</p></div>
+    </div>
+
+    <h2 id="pipeline">From commit to live site</h2>
+    <div class="flow">
+      <span class="step">git push main</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">PHP lint</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">HTML validation</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">broken-link check</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">Lighthouse audit</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">write build-info.json</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">FTP deploy</span>
+    </div>
+    <p>If any check fails, nothing is deployed. The footer of every page shows which commit is live, linked to GitHub.</p>
+
+    <h2 id="quality">Quality and security scores</h2>
+    <p class="muted">Updated after each audit. [Fill these in from your first Lighthouse run and securityheaders.com scan.]</p>
+    <div class="scores">
+      <div class="score"><b>[ ]</b>Lighthouse performance</div>
+      <div class="score"><b>[ ]</b>Accessibility</div>
+      <div class="score"><b>[ ]</b>Best practices</div>
+      <div class="score"><b>[ ]</b>SEO</div>
+      <div class="score"><b>[ ]</b>securityheaders.com grade</div>
+    </div>
+
+    <h2 id="security">Security measures</h2>
+    <ul>
+      <li><strong>SQL injection:</strong> every query uses PDO prepared statements; emulated prepares are turned off.</li>
+      <li><strong>XSS:</strong> data from the database is inserted with <code>textContent</code> in JS and <code>htmlspecialchars</code> in PHP. A strict Content-Security-Policy blocks inline scripts.</li>
+      <li><strong>CSRF:</strong> admin forms carry a random token; public APIs only accept requests from this site; the admin cookie is <code>SameSite=Strict</code> and <code>HttpOnly</code>.</li>
+      <li><strong>Passwords:</strong> the admin password is stored only as a <code>password_hash</code> (bcrypt) and checked with <code>password_verify</code>. Login is limited to 5 tries per 15 minutes.</li>
+      <li><strong>Abuse:</strong> rate limits on the contact form (3 per hour), claps (10 per project per visitor per day) and stats.</li>
+      <li><strong>Secrets:</strong> database credentials live in <code>api/config.php</code>, which is not in Git and is blocked from web access.</li>
+      <li><strong>Headers:</strong> HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy.</li>
+    </ul>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>No Google Analytics, no cookies for visitors, no IP addresses in the database. The stats only know "page X was viewed N times today, and visitors came from site Y". If your browser sends Do Not Track or Global Privacy Control, nothing is counted at all.</p>
+
+    <h2 id="decisions">Decisions (ADRs)</h2>
+    <p>Each important choice is written down as an Architecture Decision Record in the repository's <code>docs/adr</code> folder:</p>
+    <ol>
+      <li>Plain HTML/JS + PHP on InfinityFree instead of a framework server</li>
+      <li>Automatic deploy with GitHub Actions over FTP</li>
+      <li>Self-hosted, cookie-free analytics</li>
+      <li>JSON translation files for three languages</li>
+      <li>Server-side anti-cheat for the clap counter</li>
+    </ol>
+    <p><a href="https://github.com/Alikhan7RK/[REPO-NAME]/tree/main/docs/adr" target="_blank" rel="noopener">Read the ADRs on GitHub ↗</a></p>
+
+    <h2 id="next">What I'd improve next</h2>
+    <ul>
+      <li>Automated PHP tests for the API (PHPUnit) in the pipeline.</li>
+      <li>A staging copy of the site to test deploys before production.</li>
+      <li>Image optimisation (WebP/AVIF) during the build.</li>
+    </ul>
+  </main>
+  <footer class="site-footer">
+    <span>© 2026 Alikhan Ryskulov · <span data-i18n="footer.privacy">This site counts visits without cookies.</span></span>
+    <button type="button" class="btn install-btn" data-install hidden data-i18n="footer.install">Install app</button>
+    <span class="build-info" data-build-info></span>
+  </footer>
+</div>
+</body>
+</html>

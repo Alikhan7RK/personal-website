@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add-ons · bus progress, status pill, magnetic buttons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4ADE9B}a:hover{color:#A7F3D0}
+@keyframes ping{0%{box-shadow:0 0 0 0 var(--c)}100%{box-shadow:0 0 0 10px transparent}}
+.ping{animation:ping 1.6s ease-out infinite}
+@keyframes wheel{to{transform:rotate(360deg)}}
+.chip{transition:background .2s,color .2s}
+@media (prefers-reduced-motion: reduce){.ping{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; overflow: hidden; background: #0B1020; color: #E6EDF7; font-family: 'Space Grotesk', system-ui, sans-serif; padding: 36px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">A · BUS PROGRESS BAR — scroll inside the window</p>
+    <div style="border-radius: 14px; border: 1px solid #1E293B; background: #F8FAFC; color: #0B1020; overflow: hidden">
+      <div style="position: relative; height: 54px; background: #0B1020; border-bottom: 1px solid #1E293B">
+        <div aria-hidden="true" style="position: absolute; left: 90px; right: 90px; top: 30px; height: 3px; background: repeating-linear-gradient(90deg, #475569 0 14px, transparent 14px 24px)"></div>
+        <div aria-hidden="true" style="{{ roadDone }}"></div>
+        <span style="position: absolute; left: 16px; top: 20px; font: 600 12px 'JetBrains Mono', monospace; color: #93A1B8">Talgar</span>
+        <span style="position: absolute; right: 16px; top: 20px; font: 600 12px 'JetBrains Mono', monospace; color: #93A1B8">Almaty</span>
+        <div aria-hidden="true" style="{{ bus }}">
+          <svg width="46" height="28" viewBox="0 0 46 28"><rect x="1" y="2" width="44" height="18" rx="5" fill="#4ADE9B"></rect><rect x="5" y="6" width="8" height="6" rx="1.5" fill="#0B1020"></rect><rect x="16" y="6" width="8" height="6" rx="1.5" fill="#0B1020"></rect><rect x="27" y="6" width="8" height="6" rx="1.5" fill="#0B1020"></rect><rect x="38" y="6" width="5" height="9" rx="1.5" fill="#0B1020"></rect><circle cx="11" cy="22" r="4" fill="#E6EDF7" stroke="#0B1020" stroke-width="2"></circle><circle cx="35" cy="22" r="4" fill="#E6EDF7" stroke="#0B1020" stroke-width="2"></circle></svg>
+        </div>
+        <span style="{{ pctStyle }}">{{ pct }}%</span>
+      </div>
+      <div ref="{{ setScroller }}" onScroll="{{ onScroll }}" tabindex="0" aria-label="Example page, scroll to move the bus" style="height: 200px; overflow-y: auto; padding: 0 40px">
+        <div style="padding: 28px 0; border-bottom: 1px solid #E2E8F0"><h3 style="margin: 0 0 6px; font-size: 22px">About</h3><p style="margin: 0; font-size: 16px; color: #334155">Information Systems student at KBTU. Every morning starts on the bus from Talgar.</p></div>
+        <div style="padding: 28px 0; border-bottom: 1px solid #E2E8F0"><h3 style="margin: 0 0 6px; font-size: 22px">Projects</h3><p style="margin: 0; font-size: 16px; color: #334155">CineTrack, Stratify, a YOLO object detector, and team Remontada at Decentrathon 6.0.</p></div>
+        <div style="padding: 28px 0; border-bottom: 1px solid #E2E8F0"><h3 style="margin: 0 0 6px; font-size: 22px">Skills</h3><p style="margin: 0; font-size: 16px; color: #334155">Angular, Django REST, Python, web security labs, deep learning.</p></div>
+        <div style="padding: 28px 0 60px"><h3 style="margin: 0 0 6px; font-size: 22px">Contact</h3><p style="margin: 0; font-size: 16px; color: #334155">You made it to Almaty. github.com/Alikhan7RK</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; flex: 1; min-height: 0">
+
+    <section style="border-radius: 16px; border: 1px solid #1E293B; background: #111827; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">B · LIVE STATUS PILL — follows Almaty time</p>
+      <div style="flex: 1; display: flex; align-items: center; justify-content: center">
+        <div role="status" style="display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 999px; background: #0B1020; border: 1px solid #334155; font-size: 17px">
+          <span class="ping" style="{{ dot }}"></span>
+          <span style="font-family: 'JetBrains Mono', monospace; color: #93A1B8">Almaty {{ time }}</span>
+          <span style="color: #475569">·</span>
+          <span style="font-weight: 500">{{ status }}</span>
+        </div>
+      </div>
+      <div role="group" aria-label="Preview a time" style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="7">
+          <button class="chip" onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="border-radius: 16px; border: 1px solid #1E293B; background: #111827; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ADE9B; letter-spacing: .08em">C · MAGNETIC BUTTONS — bring the cursor close</p>
+      <div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 20px">
+        <div onMouseMove="{{ m1.move }}" onMouseLeave="{{ m1.leave }}" style="width: 250px; height: 150px; display: flex; align-items: center; justify-content: center">
+          <a href="Main.dc.html" style="{{ m1.btn }}"><span style="{{ m1.label }}">View projects →</span></a>
+        </div>
+        <div onMouseMove="{{ m2.move }}" onMouseLeave="{{ m2.leave }}" style="width: 200px; height: 150px; display: flex; align-items: center; justify-content: center">
+          <a href="Terminal.dc.html" style="{{ m2.btn }}"><span style="{{ m2.label }}">&gt;_</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 0, preview: 'live', now: Date.now(), m: { a: [0, 0, false], b: [0, 0, false] } };
+  }
+  componentDidMount() { this.clock = setInterval(() => this.setState({ now: Date.now() }), 30000); }
+  componentWillUnmount() { clearInterval(this.clock); }
+  magnet(key, w) {
+    const m = this.state.m[key];
+    const on = m[2];
+    return {
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const s = r.width / w || 1;
+        const dx = (e.clientX - r.left - r.width / 2) / s, dy = (e.clientY - r.top - r.height / 2) / s;
+        this.setState({ m: Object.assign({}, this.state.m, { [key]: [dx, dy, true] }) });
+      },
+      leave: () => this.setState({ m: Object.assign({}, this.state.m, { [key]: [0, 0, false] }) }),
+      btn: `display: inline-flex; align-items: center; justify-content: center; min-height: 58px; ${key === 'b' ? 'width: 76px; border-radius: 50%; height: 76px;' : 'padding: 0 28px; border-radius: 999px;'} background: ${on ? '#4ADE9B' : '#F1F5FB'}; color: #0B1020; font: 700 17px 'Space Grotesk', sans-serif; text-decoration: none; transform: translate(${m[0] * 0.35}px, ${m[1] * 0.35}px); transition: ${on ? 'transform .12s linear, background .2s' : 'transform .6s cubic-bezier(.2,1.6,.4,1), background .2s'}`,
+      label: `display: inline-block; transform: translate(${m[0] * 0.15}px, ${m[1] * 0.15}px); transition: ${on ? 'transform .12s linear' : 'transform .6s cubic-bezier(.2,1.6,.4,1)'}`
+    };
+  }
+  renderVals() {
+    const p = this.state.p;
+    let h = 12, mi = 0;
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(this.state.now));
+      h = +parts.find((x) => x.type === 'hour').value % 24; mi = +parts.find((x) => x.type === 'minute').value;
+    } catch (e) {}
+    const presets = { '07:30': 7.5, '08:40': 8.67, '11:00': 11, '17:50': 17.83, '21:00': 21, '02:30': 2.5 };
+    const hour = this.state.preview === 'live' ? h + mi / 60 : presets[this.state.preview];
+    const time = this.state.preview === 'live' ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : this.state.preview;
+    const S = hour < 6.5 ? ['asleep (pushed a commit first)', '#64748B']
+      : hour < 8 ? ['waking up in Talgar', '#FBBF24']
+      : hour < 9.5 ? ['on the bus to Almaty', '#FBBF24']
+      : hour < 17 ? ['in class at KBTU', '#60A5FA']
+      : hour < 19 ? ['on the bus back to Talgar', '#FBBF24']
+      : ['coding something', '#4ADE9B'];
+    const chips = ['live', '07:30', '08:40', '11:00', '17:50', '21:00', '02:30'].map((id) => {
+      const on = id === this.state.preview;
+      return { label: id === 'live' ? 'Live' : id, pick: () => this.setState({ preview: id }), style: `min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid ${on ? '#F1F5FB' : '#334155'}; background: ${on ? '#F1F5FB' : 'transparent'}; color: ${on ? '#0B1020' : '#E6EDF7'}; font: 13px 'JetBrains Mono', monospace; cursor: pointer` };
+    });
+    const pct = Math.round(p * 100);
+    return {
+      pct,
+      bus: `position: absolute; top: 8px; left: calc(80px + ${p} * (100% - 206px)); transition: left .08s linear`,
+      roadDone: `position: absolute; left: 90px; top: 30px; height: 3px; width: calc(${p} * (100% - 180px)); background: #4ADE9B`,
+      pctStyle: `position: absolute; left: calc(132px + ${p} * (100% - 206px)); top: 18px; font: 600 11px 'JetBrains Mono', monospace; color: #4ADE9B; opacity: ${p > 0.02 && p < 0.9 ? 1 : 0}`,
+      setScroller: (el) => { this.sc = el; },
+      onScroll: (e) => { const t = e.currentTarget; const max = t.scrollHeight - t.clientHeight; this.setState({ p: max > 0 ? t.scrollTop / max : 0 }); },
+      time, status: S[0], chips,
+      dot: `--c: ${S[1]}99; width: 10px; height: 10px; border-radius: 50%; background: ${S[1]}`,
+      m1: this.magnet('a', 250), m2: this.magnet('b', 200)
+    };
+  }
+}
+</script>
+</body>
+</html>

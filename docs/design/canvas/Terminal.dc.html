@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hidden terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4ADE9B}a:hover{color:#A7F3D0}
+@keyframes rain{from{transform:translateY(-60%)}to{transform:translateY(110%)}}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+.col{position:absolute;top:0;white-space:pre;line-height:1.1;animation-name:rain;animation-timing-function:linear;animation-iteration-count:infinite}
+.caret{animation:caret 1s steps(1) infinite}
+.qc{transition:background .2s,color .2s}.qc:hover{background:#1E293B}
+@media (prefers-reduced-motion: reduce){.col,.caret{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 800px; overflow: hidden; background: #070B16; font-family: 'JetBrains Mono', monospace; color: #E6EDF7">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px); background-size: 40px 40px"></div>
+
+  <div style="position: absolute; left: 64px; top: 34px; right: 64px; display: flex; align-items: center; justify-content: space-between; font-size: 13px">
+    <a href="Main.dc.html" style="text-decoration: none">← back to site</a>
+    <span style="color: #93A1B8">Prototype 2 · hidden terminal (also opens from the &gt;_ button or the Konami code)</span>
+  </div>
+
+  <section aria-label="Terminal" style="position: absolute; left: 120px; top: 80px; width: 1040px; height: 580px; border-radius: 14px; background: #0B1020; border: 1px solid #1E293B; box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 42px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #111827; border-bottom: 1px solid #1E293B">
+      <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #F87171"></span>
+      <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #FBBF24"></span>
+      <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #4ADE80"></span>
+      <span style="margin-left: 14px; font-size: 13px; color: #93A1B8">visitor@alikhan: ~</span>
+      <span style="margin-left: auto; font-size: 12px; color: #93A1B8">theme: {{ themeName }}</span>
+    </div>
+    <label for="cmd" ref="{{ setOut }}" style="flex: 1; overflow-y: auto; padding: 18px 22px; font-size: 15px; line-height: 1.6; cursor: text; display: block">
+      <sc-for list="{{ lines }}" as="l" hint-placeholder-count="6">
+        <div style="{{ l.style }}">{{ l.t }}</div>
+      </sc-for>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="{{ promptStyle }}">visitor@alikhan:~$</span>
+        <input id="cmd" ref="{{ setInput }}" value="{{ input }}" onChange="{{ onType }}" onKeyDown="{{ onKey }}" disabled="{{ busy }}" autocomplete="off" spellcheck="false" aria-label="Type a command" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #E6EDF7; font: 15px 'JetBrains Mono', monospace; caret-color: #4ADE9B">
+      </div>
+    </label>
+  </section>
+
+  <div style="position: absolute; left: 120px; top: 684px; width: 1040px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+    <span style="font-size: 13px; color: #93A1B8; margin-right: 6px">try:</span>
+    <sc-for list="{{ quick }}" as="q" hint-placeholder-count="8">
+      <button class="qc" onClick="{{ q.run }}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #334155; background: #0F172A; color: #E6EDF7; font: 13px 'JetBrains Mono', monospace; cursor: pointer">{{ q.label }}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ matrix }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.88); overflow: hidden; color: #4ADE80; font-size: 18px">
+      <sc-for list="{{ cols }}" as="c" hint-placeholder-count="20">
+        <div class="col" style="{{ c.style }}">{{ c.text }}</div>
+      </sc-for>
+      <div style="position: absolute; left: 0; right: 0; top: 360px; text-align: center; font-size: 28px; font-weight: 600; color: #F1F5FB; text-shadow: 0 0 20px #4ADE80">wake up, recruiter…</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      lines: [
+        { t: 'alikhan.sh v1.0 — you found the terminal.', k: 'acc' },
+        { t: "Type 'help', or click a command below.", k: 'dim' }
+      ],
+      input: '', busy: false, theme: 'green', matrix: false
+    };
+    this.hist = []; this.hi = -1; this.timers = [];
+    const glyphs = 'アイウエオカキクケコサシスセソ0123456789ABCDEF<>/{}';
+    this.cols = [];
+    for (let i = 0; i < 40; i++) {
+      let s = '';
+      for (let j = 0; j < 34; j++) s += glyphs[(i * 7 + j * 13) % glyphs.length] + '\n';
+      this.cols.push({ text: s, style: `left:${i * 32}px; animation-duration:${3 + (i % 5) * 0.9}s; animation-delay:-${(i * 0.37) % 3}s; opacity:${0.4 + (i % 4) * 0.15}` });
+    }
+  }
+  componentDidUpdate() { if (this.out) this.out.scrollTop = this.out.scrollHeight; }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  push(arr, extra) { this.setState((s) => Object.assign({ lines: s.lines.concat(arr) }, extra || {})); }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  run(raw) {
+    const cmd = raw.trim();
+    if (this.state.busy) return;
+    const echo = { t: 'visitor@alikhan:~$ ' + cmd, k: 'cmd' };
+    if (cmd) { this.hist.push(cmd); this.hi = this.hist.length; }
+    const [c, ...rest] = cmd.split(/\s+/);
+    const arg = rest.join(' ');
+    const o = (t) => ({ t, k: 'out' }), ok = (t) => ({ t, k: 'ok' }), err = (t) => ({ t, k: 'err' }), dim = (t) => ({ t, k: 'dim' });
+    const P = {
+      cinetrack: ['CineTrack — movie tracker web app', 'Angular front end + Django REST Framework API.', 'Watchlists, ratings and reviews.'],
+      stratify: ['Stratify — team project at Attractor School (ESDP)', 'Built with the team during production practice.'],
+      'yolo-detector': ['YOLO object detection — Deep Learning bonus project', 'Fine-tuned YOLO on a custom dataset. Repo: csci1409-object-detection'],
+      remontada: ['Team Remontada — Decentrathon 6.0 hackathon', 'Built in two days with friends.']
+    };
+    let out = [];
+    switch ((c || '').toLowerCase()) {
+      case '': out = []; break;
+      case 'help': out = [o('about        who I am'), o('ls [dir]     list files'), o('cat <file>   read a file'), o('open <name>  open a project'), o('theme <green|amber|blue>'), o('date         time in Almaty'), o('matrix       you know what it does'), o('clear        clean the screen'), dim('…and a few commands I won\'t tell you about.')]; break;
+      case 'whoami': case 'about': out = [o('Alikhan Ryskulov — Information Systems student at KBTU, Almaty.'), o('I build web apps with Angular + Django REST'), o('and practise web security in PortSwigger labs.')]; break;
+      case 'ls':
+        if (/projects/.test(arg)) out = [o('cinetrack/   stratify/   yolo-detector/   remontada/')];
+        else if (/-a/.test(arg)) out = [o('.  ..  .secret  about.txt  contact.sh  projects/  skills.json')];
+        else out = [o('about.txt  contact.sh  projects/  skills.json')];
+        break;
+      case 'cat':
+        if (arg === 'about.txt') out = [o('Student by day, bug hunter by night.'), o('Commutes Talgar ⇄ Almaty. Pushes to GitHub every day.')];
+        else if (arg === 'skills.json') out = [o('{'), o('  "frontend": ["Angular", "TypeScript", "HTML/CSS"],'), o('  "backend":  ["Django REST Framework", "Python"],'), o('  "security": ["Web Security Academy", "Cisco labs", "cryptanalysis"],'), o('  "ml":       ["CNN", "RNN / LSTM", "YOLO"]'), o('}')];
+        else if (arg === '.secret') out = [err('cat: .secret: Permission denied'), dim('hint: real hackers ask nicely → sudo unlock')];
+        else if (arg === 'contact.sh') out = [o('#!/bin/sh'), o('echo "github.com/Alikhan7RK"'), o('echo "[YOUR EMAIL]"')];
+        else out = [err('cat: ' + (arg || '(nothing)') + ': No such file')];
+        break;
+      case 'open': case 'cd':
+        { const key = arg.replace(/\/$/, '').replace(/^projects\//, ''); out = P[key] ? P[key].map(o) : [err('no project called "' + arg + '". Try: ls projects')]; }
+        break;
+      case 'theme':
+        if (['green', 'amber', 'blue'].includes(arg)) { this.push([echo, ok('theme set to ' + arg)], { input: '', theme: arg }); return; }
+        out = [err('usage: theme green | amber | blue')]; break;
+      case 'date':
+        { let d = ''; try { d = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Almaty', dateStyle: 'full', timeStyle: 'short' }); } catch (e) { d = new Date().toString(); }
+          out = [o(d + ' — Almaty')]; }
+        break;
+      case 'clear': this.setState({ lines: [], input: '' }); return;
+      case 'history': out = this.hist.map((h, i) => o(String(i + 1).padStart(3) + '  ' + h)); break;
+      case 'exit': out = [o('There is no exit. Only more projects.')]; break;
+      case 'matrix':
+        this.push([echo, dim('entering the matrix for 5 seconds…')], { input: '', matrix: true });
+        this.later(5000, () => this.setState({ matrix: false }));
+        return;
+      case 'rm': out = [err('Nice try. This site is read-only.')]; break;
+      case 'sudo':
+        if (arg === 'unlock') { this.unlock(echo); return; }
+        if (arg === 'hire-me' || arg === 'hire me') { out = [ok('✓ request accepted.'), o('Seriously though: github.com/Alikhan7RK · [YOUR EMAIL]')]; break; }
+        out = [err('visitor is not in the sudoers file. This incident will be reported.'), dim('…unless you try: sudo unlock')]; break;
+      default: out = [err('command not found: ' + c + ". Type 'help'.")];
+    }
+    this.push([echo].concat(out), { input: '' });
+  }
+  unlock(echo) {
+    this.push([echo, { t: '[sudo] authenticating visitor…', k: 'dim' }, { t: '[░░░░░░░░░░░░░░░░]   0%', k: 'dim' }], { input: '', busy: true });
+    const steps = [25, 50, 75, 100];
+    steps.forEach((p, i) => this.later(450 * (i + 1), () => {
+      const n = Math.round(p / 100 * 16);
+      const bar = '[' + '█'.repeat(n) + '░'.repeat(16 - n) + '] ' + String(p).padStart(3) + '%';
+      this.setState((s) => { const L = s.lines.slice(); L[L.length - 1] = { t: bar, k: 'dim' }; return { lines: L }; });
+    }));
+    this.later(2200, () => this.push([
+      { t: '✓ access granted', k: 'ok' },
+      { t: '', k: 'out' },
+      { t: 'you found the hidden terminal. not many people get here.', k: 'acc' },
+      { t: 'you\'ve got curiosity — that\'s the whole job in security.', k: 'out' },
+      { t: 'reach me: github.com/Alikhan7RK · [YOUR EMAIL]', k: 'out' },
+      { t: '— Alikhan', k: 'dim' }
+    ], { busy: false }));
+    this.later(2300, () => { if (this.inp) this.inp.focus(); });
+  }
+  renderVals() {
+    const T = { green: '#4ADE9B', amber: '#FBBF24', blue: '#60A5FA' };
+    const acc = T[this.state.theme];
+    const K = { cmd: '#E6EDF7', out: '#C9D6F2', ok: acc, err: '#FCA5A5', dim: '#93A1B8', acc: acc };
+    const names = ['help', 'whoami', 'ls', 'ls projects', 'cat about.txt', 'cat skills.json', 'cat .secret', 'open cinetrack', 'theme', 'date', 'matrix', 'clear', 'history', 'sudo unlock', 'sudo hire-me', 'exit'];
+    return {
+      lines: this.state.lines.map((l) => ({ t: l.t || ' ', style: `white-space: pre-wrap; min-height: 1.6em; color: ${K[l.k] || K.out}; font-weight: ${l.k === 'ok' || l.k === 'acc' ? 600 : 400}` })),
+      input: this.state.input, busy: this.state.busy, matrix: this.state.matrix, cols: this.cols,
+      themeName: this.state.theme,
+      promptStyle: `color: ${acc}; white-space: nowrap; font-size: 15px`,
+      quick: ['help', 'whoami', 'ls projects', 'open cinetrack', 'cat .secret', 'sudo unlock', 'matrix', 'theme amber'].map((q) => ({ label: q, run: () => this.run(q) })),
+      setOut: (el) => { this.out = el; },
+      setInput: (el) => { this.inp = el; },
+      onType: (e) => this.setState({ input: e.target.value }),
+      onKey: (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); this.run(this.state.input); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (this.hist.length) { this.hi = Math.max(0, this.hi - 1); this.setState({ input: this.hist[this.hi] }); } }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); this.hi = Math.min(this.hist.length, this.hi + 1); this.setState({ input: this.hist[this.hi] || '' }); }
+        else if (e.key === 'Tab') { e.preventDefault(); const v = this.state.input; const m = names.filter((n) => n.startsWith(v) && v); if (m.length === 1) this.setState({ input: m[0] }); else if (m.length > 1) this.push([{ t: m.join('   '), k: 'dim' }]); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

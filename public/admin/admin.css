@@ -1,0 +1,62 @@
+/* Admin panel styles. No inline styles anywhere, so the Content-Security-Policy can stay strict. */
+:root{--bg:#0B1020;--card:#111827;--line:#1E293B;--line2:#334155;--text:#E6EDF7;--muted:#93A1B8;--mint:#4ADE9B;--amber:#FBBF24;--red:#FCA5A5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--mint)}
+code,.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:13px}
+.muted{color:var(--muted);font-weight:400}
+.topbar{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:14px 28px;background:#070B16;border-bottom:1px solid var(--line)}
+.topbar .brand{font-weight:700;text-decoration:none;color:var(--text)}
+.topbar nav{display:flex;gap:6px}
+.topbar nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted)}
+.topbar nav a.on{background:var(--card);color:var(--text)}
+.topbar .right{margin-left:auto;display:flex;gap:16px;align-items:center}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--amber);color:#0B1020;font-size:12px;font-weight:700;text-align:center}
+.wrap{max-width:1100px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 18px}
+h2{font-size:18px;margin:28px 0 10px}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.btn,button[type=submit]{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--mint);color:#0B1020;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+button.link{background:none;border:0;padding:0;color:var(--mint);font:inherit;cursor:pointer;text-decoration:underline}
+button.link.danger,.danger{color:var(--red)}
+.flash{padding:10px 14px;border-radius:10px;background:rgba(74,222,155,.12);border:1px solid var(--mint)}
+.error{color:var(--red);margin:6px 0}
+.warn{color:var(--amber)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.actions,.actions{display:flex;gap:14px;align-items:center}
+form{margin:0}
+.tag{display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border-radius:6px;background:var(--line);font-size:12px}
+.pill{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.pill.ok{border-color:var(--mint);color:var(--mint)}
+.message{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.message.unread{border-color:var(--amber)}
+.message header{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.form label{display:block;margin:14px 0 6px;color:var(--muted);font-size:13px}
+input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0D1324;color:var(--text);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--mint);outline-offset:1px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:6px 16px 14px}
+legend{color:var(--text);font-weight:600;padding:0 6px}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:720px){.row,.row3,.grid2{grid-template-columns:1fr}}
+label.check{display:flex;gap:10px;align-items:center;margin:18px 0;color:var(--text)}
+label.check input{width:auto}
+.buttons{display:flex;gap:18px;align-items:center;margin-top:20px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.kpi{font-size:30px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:160px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.bar span{display:block;width:100%;min-height:2px;border-radius:4px 4px 0 0;background:var(--mint)}
+.bar small{color:var(--muted);font-size:10px}
+.admin-login{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+.admin-login .card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.admin-login label{display:block;margin:14px 0 6px;color:var(--muted);font-size:13px}
+.admin-login button{margin-top:18px;width:100%;justify-content:center}
+/* bar heights for the stats chart (classes instead of inline styles, for the CSP) */
+.bar .h0{height:calc(0% - 18px)}.bar .h1{height:calc(1% - 18px)}.bar .h2{height:calc(2% - 18px)}.bar .h3{height:calc(3% - 18px)}.bar .h4{height:calc(4% - 18px)}.bar .h5{height:calc(5% - 18px)}.bar .h6{height:calc(6% - 18px)}.bar .h7{height:calc(7% - 18px)}.bar .h8{height:calc(8% - 18px)}.bar .h9{height:calc(9% - 18px)}.bar .h10{height:calc(10% - 18px)}.bar .h11{height:calc(11% - 18px)}.bar .h12{height:calc(12% - 18px)}.bar .h13{height:calc(13% - 18px)}.bar .h14{height:calc(14% - 18px)}.bar .h15{height:calc(15% - 18px)}.bar .h16{height:calc(16% - 18px)}.bar .h17{height:calc(17% - 18px)}.bar .h18{height:calc(18% - 18px)}.bar .h19{height:calc(19% - 18px)}.bar .h20{height:calc(20% - 18px)}.bar .h21{height:calc(21% - 18px)}.bar .h22{height:calc(22% - 18px)}.bar .h23{height:calc(23% - 18px)}.bar .h24{height:calc(24% - 18px)}.bar .h25{height:calc(25% - 18px)}.bar .h26{height:calc(26% - 18px)}.bar .h27{height:calc(27% - 18px)}.bar .h28{height:calc(28% - 18px)}.bar .h29{height:calc(29% - 18px)}.bar .h30{height:calc(30% - 18px)}.bar .h31{height:calc(31% - 18px)}.bar .h32{height:calc(32% - 18px)}.bar .h33{height:calc(33% - 18px)}.bar .h34{height:calc(34% - 18px)}.bar .h35{height:calc(35% - 18px)}.bar .h36{height:calc(36% - 18px)}.bar .h37{height:calc(37% - 18px)}.bar .h38{height:calc(38% - 18px)}.bar .h39{height:calc(39% - 18px)}.bar .h40{height:calc(40% - 18px)}.bar .h41{height:calc(41% - 18px)}.bar .h42{height:calc(42% - 18px)}.bar .h43{height:calc(43% - 18px)}.bar .h44{height:calc(44% - 18px)}.bar .h45{height:calc(45% - 18px)}.bar .h46{height:calc(46% - 18px)}.bar .h47{height:calc(47% - 18px)}.bar .h48{height:calc(48% - 18px)}.bar .h49{height:calc(49% - 18px)}.bar .h50{height:calc(50% - 18px)}.bar .h51{height:calc(51% - 18px)}.bar .h52{height:calc(52% - 18px)}.bar .h53{height:calc(53% - 18px)}.bar .h54{height:calc(54% - 18px)}.bar .h55{height:calc(55% - 18px)}.bar .h56{height:calc(56% - 18px)}.bar .h57{height:calc(57% - 18px)}.bar .h58{height:calc(58% - 18px)}.bar .h59{height:calc(59% - 18px)}.bar .h60{height:calc(60% - 18px)}.bar .h61{height:calc(61% - 18px)}.bar .h62{height:calc(62% - 18px)}.bar .h63{height:calc(63% - 18px)}.bar .h64{height:calc(64% - 18px)}.bar .h65{height:calc(65% - 18px)}.bar .h66{height:calc(66% - 18px)}.bar .h67{height:calc(67% - 18px)}.bar .h68{height:calc(68% - 18px)}.bar .h69{height:calc(69% - 18px)}.bar .h70{height:calc(70% - 18px)}.bar .h71{height:calc(71% - 18px)}.bar .h72{height:calc(72% - 18px)}.bar .h73{height:calc(73% - 18px)}.bar .h74{height:calc(74% - 18px)}.bar .h75{height:calc(75% - 18px)}.bar .h76{height:calc(76% - 18px)}.bar .h77{height:calc(77% - 18px)}.bar .h78{height:calc(78% - 18px)}.bar .h79{height:calc(79% - 18px)}.bar .h80{height:calc(80% - 18px)}.bar .h81{height:calc(81% - 18px)}.bar .h82{height:calc(82% - 18px)}.bar .h83{height:calc(83% - 18px)}.bar .h84{height:calc(84% - 18px)}.bar .h85{height:calc(85% - 18px)}.bar .h86{height:calc(86% - 18px)}.bar .h87{height:calc(87% - 18px)}.bar .h88{height:calc(88% - 18px)}.bar .h89{height:calc(89% - 18px)}.bar .h90{height:calc(90% - 18px)}.bar .h91{height:calc(91% - 18px)}.bar .h92{height:calc(92% - 18px)}.bar .h93{height:calc(93% - 18px)}.bar .h94{height:calc(94% - 18px)}.bar .h95{height:calc(95% - 18px)}.bar .h96{height:calc(96% - 18px)}.bar .h97{height:calc(97% - 18px)}.bar .h98{height:calc(98% - 18px)}.bar .h99{height:calc(99% - 18px)}.bar .h100{height:calc(100% - 18px)}

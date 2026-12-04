@@ -1,0 +1,12 @@
+{
+  "name": "alikhan-ryskulov-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio of Alikhan Ryskulov: static front end, PHP + MySQL back end, deployed to InfinityFree with GitHub Actions.",
+  "scripts": {
+    "dev": "php -S localhost:8000 -t public",
+    "check:html": "npx --yes html-validate@8 \"public/**/*.html\"",
+    "check:php": "find public -name '*.php' -exec php -l {} \\;",
+    "check": "npm run check:php && npm run check:html"
+  }
+}
