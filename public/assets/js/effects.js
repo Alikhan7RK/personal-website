@@ -97,6 +97,7 @@ const REVEAL = [
   '.facts .fact', '.about-card', '.timeline-item', '.subject-card', '.edu-row .card',
   '.achievement', '.polaroids li', '.plans', '.terminal', '.avatar-stage',
   '.contact-links li', '.contact-form',
+  '.arch', '.pipeline', '.info-card', '.how-list',
 ].join(', ');
 
 export function initReveal() {

@@ -4,6 +4,9 @@
 
 Options -Indexes
 DirectoryIndex index.html index.php
+
+# Unknown URLs, also deep ones like /a/b/c, get the styled 404 page.
+# 404.html uses only root-relative links (/assets/..., /i18n/...), so it works at any depth.
 ErrorDocument 404 /404.html
 
 # ---- Force HTTPS ----
@@ -36,9 +39,17 @@ ErrorDocument 404 /404.html
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
 
-  # Content-Security-Policy: only our own scripts run; no inline scripts or inline styles.
-  # If you add Google Fonts, a map (Leaflet) or another CDN, add its domain to the right line.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'"
+  # Content-Security-Policy: everything comes from this site only ('self').
+  # No inline scripts, no inline style="" attributes, no onclick=, no CDNs, no external fonts.
+  # The 3D avatar draws its textures on a canvas, so img-src needs no data: or blob:.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+</IfModule>
+
+# ---- Text is UTF-8 (Kazakh letters) and WebP has the right type ----
+AddDefaultCharset utf-8
+<IfModule mod_mime.c>
+  AddCharset utf-8 .html .css .js .json .txt .xml
+  AddType image/webp .webp
 </IfModule>
 
 # ---- Caching ----
@@ -48,16 +59,14 @@ ErrorDocument 404 /404.html
   ExpiresByType application/javascript "access plus 7 days"
   ExpiresByType text/javascript "access plus 7 days"
   ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType application/json "access plus 0 seconds"
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
-# The service worker and build info must always be fresh
-<FilesMatch "^(sw\.js|build-info\.json)$">
+# Build info must always be fresh
+<FilesMatch "^build-info\.json$">
   <IfModule mod_headers.c>
     Header set Cache-Control "no-cache"
   </IfModule>
 </FilesMatch>
-
-<IfModule mod_mime.c>
-</IfModule>

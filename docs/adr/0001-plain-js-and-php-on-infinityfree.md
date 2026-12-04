@@ -5,7 +5,7 @@
 
 ## Context
 
-The site needs dynamic parts (projects from a database, claps, contact form, stats) but must be free. InfinityFree's free plan offers Apache, PHP 8 and MySQL, but no Node.js or Python process, no SSH and no cron. I know Angular and Django REST, but neither can run as a server there.
+The site needs dynamic parts (projects from a database, contact form, stats) but must be free. InfinityFree's free plan offers Apache, PHP 8 and MySQL, but no Node.js or Python process, no SSH and no cron. I know Angular and Django REST, but neither can run as a server there.
 
 ## Decision
 

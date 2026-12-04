@@ -3,15 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="meta.title_how">Alikhan Ryskulov</title>
-<meta name="description" content="Portfolio of Alikhan Ryskulov, Information Systems student at KBTU, Almaty." data-i18n-attr="content:meta.description">
-<meta name="theme-color" content="#0B1020">
+<title data-i18n="meta.title_how">How this site is built · Alikhan Ryskulov</title>
+<meta name="description" content="How Alikhan Ryskulov's portfolio works: one HTML page, a PHP 8 API, MySQL, cookie-free stats, a strict CSP and an automatic deploy with GitHub Actions." data-i18n-attr="content:meta.description_how">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://alikhan-ryskulov.wuaze.com/how-built.html">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Alikhan Ryskulov">
-<meta property="og:description" content="Information Systems student at KBTU. Angular, Django REST, web security.">
-<meta property="og:url" content="https://alikhan-ryskulov.wuaze.com/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How this site is built · Alikhan Ryskulov">
+<meta property="og:description" content="How Alikhan Ryskulov's portfolio works: one HTML page, a PHP 8 API, MySQL, cookie-free stats, a strict CSP and an automatic deploy with GitHub Actions.">
+<meta property="og:url" content="https://alikhan-ryskulov.wuaze.com/how-built.html">
 <meta property="og:image" content="https://alikhan-ryskulov.wuaze.com/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alikhan Ryskulov · Information Systems student at KBTU">
+<meta property="og:site_name" content="Alikhan Ryskulov">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="/assets/css/site.css">
@@ -19,102 +25,193 @@
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
-<div class="container">
-  <header class="site-header">
-    <a class="logo" href="/" aria-label="Alikhan Ryskulov, home">AR</a>
-    <nav class="nav" aria-label="Main"><a href="/" data-i18n="nav.home">Home</a><a href="/projects.html" data-i18n="nav.projects">Projects</a><a href="/contact.html" data-i18n="nav.contact">Contact</a><a href="/how-built.html" aria-current="page" data-i18n="nav.how">How it's built</a></nav>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/" aria-label="Alikhan Ryskulov, home" data-i18n-attr="aria-label:header.logo_label">AR<span class="logo-dot">.</span></a>
+
+    <div class="nav-panel" id="nav-panel">
+      <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:nav.main">
+        <ul>
+          <li><a href="/#home" data-i18n="nav.home">Home</a></li>
+          <li><a href="/#projects" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="/#about" data-i18n="nav.about">About</a></li>
+          <li><a href="/#education" data-i18n="nav.education">Education</a></li>
+          <li><a href="/#life" data-i18n="nav.life">Life</a></li>
+          <li><a href="/#playground" data-i18n="nav.playground">Playground</a></li>
+          <li><a href="/#contact" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+
     <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.language">
       <button type="button" data-lang="kk" aria-pressed="false" lang="kk">KZ</button>
       <button type="button" data-lang="ru" aria-pressed="false" lang="ru">RU</button>
       <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
     </div>
-  </header>
-  <main id="main">
-    <p class="kicker">Documentation</p>
-    <h1>How this site is built</h1>
-    <p class="lead">This page explains the engineering behind the portfolio: the stack, how code gets from my laptop to the server, how it's protected, and why I made each decision.</p>
 
-    <h2 id="stack">Stack</h2>
-    <table class="plain">
-      <thead><tr><th scope="col">Layer</th><th scope="col">Technology</th><th scope="col">Why</th></tr></thead>
-      <tbody>
-        <tr><td>Front end</td><td>HTML, CSS, vanilla JavaScript (ES modules)</td><td>No build step needed, fast to load, works on any static host.</td></tr>
-        <tr><td>Back end</td><td>PHP 8 + PDO (prepared statements)</td><td>InfinityFree's free hosting runs PHP, not Node or Python.</td></tr>
-        <tr><td>Database</td><td>MySQL (utf8mb4)</td><td>Included with the hosting; stores projects, claps, messages and stats.</td></tr>
-        <tr><td>Hosting</td><td>InfinityFree · alikhan-ryskulov.wuaze.com</td><td>Free, with HTTPS, PHP and MySQL.</td></tr>
-        <tr><td>CI/CD</td><td>GitHub Actions → FTP</td><td>Every push to <code>main</code> is checked and deployed automatically.</td></tr>
-      </tbody>
-    </table>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-panel">
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="visually-hidden" data-i18n="nav.menu">Menu</span>
+    </button>
+  </div>
+</header>
 
-    <h2 id="architecture">Architecture</h2>
-    <div class="arch">
-      <div class="box"><h3>Browser</h3><p>Static pages + JS modules: i18n, projects filter and search, claps, contact form, stats beacon, service worker for offline use.</p></div>
-      <div class="box"><h3>PHP API · /api</h3><p><code>projects.php</code>, <code>claps.php</code>, <code>contact.php</code>, <code>track.php</code>. JSON in, JSON out. Rate limits and same-origin checks on every write.</p></div>
-      <div class="box"><h3>MySQL</h3><p>8 tables. No IP addresses stored: visitors are anonymous daily hashes that can't be reversed.</p></div>
-      <div class="box"><h3>Admin · /admin</h3><p>Login with a hashed password, sessions, CSRF tokens. I add and edit projects here and the site updates by itself.</p></div>
-      <div class="box"><h3>i18n · /i18n/*.json</h3><p>One translation file per language (KZ / RU / EN). Pages contain keys, not copied text.</p></div>
-      <div class="box"><h3>PWA · /sw.js</h3><p>A service worker caches pages so the site opens offline and can be installed like an app.</p></div>
+<main id="main">
+
+  <section id="top" class="section hero page-hero" aria-labelledby="how-title">
+    <div class="container">
+      <p class="eyebrow" data-i18n="how.eyebrow">Documentation</p>
+      <h1 id="how-title" class="section-title big" data-i18n="how.title">How this site is built</h1>
+      <p class="lead" data-i18n="how.lead">A plain look at what runs this portfolio: one page in your browser, a small PHP API, a MySQL database and an automatic deploy. Everything here describes the real code.</p>
     </div>
+  </section>
 
-    <h2 id="pipeline">From commit to live site</h2>
-    <div class="flow">
-      <span class="step">git push main</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="step">PHP lint</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="step">HTML validation</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="step">broken-link check</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="step">Lighthouse audit</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="step">write build-info.json</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="step">FTP deploy</span>
+  <!-- ===================== ARCHITECTURE ===================== -->
+  <section id="architecture" class="section" aria-labelledby="arch-title">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-num">01</span> / <span data-i18n="how.arch_eyebrow">Architecture</span></p>
+      <h2 id="arch-title" class="section-title" data-i18n="how.arch_title">The big picture.</h2>
+      <p class="lead" data-i18n="how.arch_lead">Your browser gets static files. Only the projects, the contact form and the visit counter talk to the server.</p>
+
+      <figure class="arch">
+        <div class="arch-grid">
+          <div class="arch-node arch-main arch-browser">
+            <p class="arch-tag" data-i18n="how.node_browser_tag">Browser</p>
+            <h3 data-i18n="how.node_browser_title">One scrolling page</h3>
+            <p data-i18n="how.node_browser_text">HTML, CSS and vanilla JavaScript modules. No framework and no build step: the files in Git are the files you get. KZ, RU and EN texts come from JSON files.</p>
+          </div>
+          <p class="arch-link arch-side arch-link-3d" data-i18n="how.link_lazy">loaded on demand</p>
+          <div class="arch-node arch-3d">
+            <h3 data-i18n="how.node_3d_title">3D mini-me</h3>
+            <p data-i18n="how.node_3d_text">three.js (MIT licence, stored on this site). It loads only when the Playground scrolls into view, WebGL works and reduced motion is off. Otherwise you see a picture.</p>
+          </div>
+
+          <p class="arch-link arch-link-api" data-i18n="how.link_api">JSON over HTTPS</p>
+          <div class="arch-node arch-main arch-api">
+            <p class="arch-tag" data-i18n="how.node_api_tag">Server</p>
+            <h3 data-i18n="how.node_api_title">PHP 8 API · /api</h3>
+            <p data-i18n="how.node_api_text">projects.php, contact.php and track.php. Each one checks the request method, the origin and a rate limit, then answers in JSON.</p>
+          </div>
+          <p class="arch-link arch-side arch-link-mail" data-i18n="how.link_mail">after saving</p>
+          <div class="arch-node arch-mail">
+            <h3 data-i18n="how.node_mail_title">Email notification</h3>
+            <p data-i18n="how.node_mail_text">PHPMailer sends me a short email through Gmail SMTP when a new message arrives. PHP mail() is blocked on the free hosting plan.</p>
+          </div>
+
+          <p class="arch-link arch-link-db" data-i18n="how.link_db">PDO, prepared statements</p>
+          <div class="arch-node arch-main arch-db">
+            <p class="arch-tag" data-i18n="how.node_db_tag">Database</p>
+            <h3>MySQL</h3>
+            <p data-i18n="how.node_db_text">Six tables: projects, messages, rate limits and three for stats. utf8mb4, so Kazakh letters are stored correctly.</p>
+          </div>
+          <p class="arch-link arch-side arch-up arch-link-admin" data-i18n="how.link_admin">same database</p>
+          <div class="arch-node arch-admin">
+            <h3 data-i18n="how.node_admin_title">Admin panel · /admin</h3>
+            <p data-i18n="how.node_admin_text">PHP pages behind a login. I edit projects, read messages and look at the stats here.</p>
+          </div>
+        </div>
+        <figcaption class="arch-caption" data-i18n="how.arch_caption">The browser calls the PHP API with JSON; the API reads and writes MySQL with prepared statements; the admin panel uses the same database; a new contact message also sends me an email.</figcaption>
+      </figure>
     </div>
-    <p>If any check fails, nothing is deployed. The footer of every page shows which commit is live, linked to GitHub.</p>
+  </section>
 
-    <h2 id="quality">Quality and security scores</h2>
-    <p class="muted">Updated after each audit. [Fill these in from your first Lighthouse run and securityheaders.com scan.]</p>
-    <div class="scores">
-      <div class="score"><b>[ ]</b>Lighthouse performance</div>
-      <div class="score"><b>[ ]</b>Accessibility</div>
-      <div class="score"><b>[ ]</b>Best practices</div>
-      <div class="score"><b>[ ]</b>SEO</div>
-      <div class="score"><b>[ ]</b>securityheaders.com grade</div>
+  <!-- ===================== DEPLOY ===================== -->
+  <section id="deploy" class="section" aria-labelledby="deploy-title">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-num">02</span> / <span data-i18n="how.deploy_eyebrow">Deploy</span></p>
+      <h2 id="deploy-title" class="section-title" data-i18n="how.deploy_title">From git push to live site.</h2>
+      <ol class="pipeline">
+        <li class="pipe-step"><code>git push</code> <span data-i18n="how.step_push">to main</span></li>
+        <li class="pipe-step" data-i18n="how.step_php">PHP syntax check</li>
+        <li class="pipe-step" data-i18n="how.step_html">HTML validation</li>
+        <li class="pipe-step" data-i18n="how.step_json">JSON check</li>
+        <li class="pipe-step" data-i18n="how.step_links">Broken-link check</li>
+        <li class="pipe-step" data-i18n="how.step_lh">Lighthouse audit</li>
+        <li class="pipe-step" data-i18n="how.step_info">Write build-info.json</li>
+        <li class="pipe-step pipe-last" data-i18n="how.step_ftp">FTP upload to InfinityFree</li>
+      </ol>
+      <p class="how-text" data-i18n="how.deploy_text">GitHub Actions runs these checks on every push. If one fails, nothing is uploaded. The file with the passwords (config.php) is created by hand on the server, and the upload never touches it. The footer of every page shows which version and commit are live.</p>
     </div>
+  </section>
 
-    <h2 id="security">Security measures</h2>
-    <ul>
-      <li><strong>SQL injection:</strong> every query uses PDO prepared statements; emulated prepares are turned off.</li>
-      <li><strong>XSS:</strong> data from the database is inserted with <code>textContent</code> in JS and <code>htmlspecialchars</code> in PHP. A strict Content-Security-Policy blocks inline scripts.</li>
-      <li><strong>CSRF:</strong> admin forms carry a random token; public APIs only accept requests from this site; the admin cookie is <code>SameSite=Strict</code> and <code>HttpOnly</code>.</li>
-      <li><strong>Passwords:</strong> the admin password is stored only as a <code>password_hash</code> (bcrypt) and checked with <code>password_verify</code>. Login is limited to 5 tries per 15 minutes.</li>
-      <li><strong>Abuse:</strong> rate limits on the contact form (3 per hour), claps (10 per project per visitor per day) and stats.</li>
-      <li><strong>Secrets:</strong> database credentials live in <code>api/config.php</code>, which is not in Git and is blocked from web access.</li>
-      <li><strong>Headers:</strong> HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy.</li>
-    </ul>
+  <!-- ===================== SECURITY ===================== -->
+  <section id="security" class="section" aria-labelledby="security-title">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-num">03</span> / <span data-i18n="how.sec_eyebrow">Security</span></p>
+      <h2 id="security-title" class="section-title" data-i18n="how.sec_title">Locked down by default.</h2>
+      <ul class="info-grid">
+        <li class="card info-card"><h3 data-i18n="how.sec_csp_t">Strict CSP</h3><p data-i18n="how.sec_csp">The Content-Security-Policy lets the browser load scripts, styles, images and data only from this site ('self'). There are no inline scripts, inline styles or onclick attributes, so injected code would not run.</p></li>
+        <li class="card info-card"><h3 data-i18n="how.sec_sql_t">SQL injection</h3><p data-i18n="how.sec_sql">Every query uses PDO prepared statements, with emulated prepares turned off.</p></li>
+        <li class="card info-card"><h3 data-i18n="how.sec_xss_t">XSS</h3><p data-i18n="how.sec_xss">Data is inserted with textContent in JavaScript and htmlspecialchars in PHP, never as raw HTML.</p></li>
+        <li class="card info-card"><h3 data-i18n="how.sec_admin_t">Admin login</h3><p data-i18n="how.sec_admin">The password is stored only as a password_hash. Five wrong passwords lock the login for 15 minutes, and the session ends after 30 minutes without activity.</p></li>
+        <li class="card info-card"><h3 data-i18n="how.sec_csrf_t">CSRF</h3><p data-i18n="how.sec_csrf">Every admin form carries a secret token. The session cookie is HttpOnly and SameSite=Strict. Public POST endpoints accept requests only from this site.</p></li>
+        <li class="card info-card"><h3 data-i18n="how.sec_abuse_t">Spam and abuse</h3><p data-i18n="how.sec_abuse">Rate limits (for example, 3 contact messages per hour) and a hidden honeypot field that only bots fill in.</p></li>
+        <li class="card info-card"><h3 data-i18n="how.sec_headers_t">Headers and secrets</h3><p data-i18n="how.sec_headers">HTTPS redirect, HSTS, nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy. Passwords live in config.php, which is not in Git and is blocked from the web.</p></li>
+      </ul>
+    </div>
+  </section>
 
-    <h2 id="privacy">Privacy</h2>
-    <p>No Google Analytics, no cookies for visitors, no IP addresses in the database. The stats only know "page X was viewed N times today, and visitors came from site Y". If your browser sends Do Not Track or Global Privacy Control, nothing is counted at all.</p>
+  <!-- ===================== PRIVACY ===================== -->
+  <section id="privacy" class="section" aria-labelledby="privacy-title">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-num">04</span> / <span data-i18n="how.priv_eyebrow">Privacy</span></p>
+      <h2 id="privacy-title" class="section-title" data-i18n="how.priv_title">Stats without cookies.</h2>
+      <div class="info-grid info-grid-2">
+        <div class="card info-card">
+          <h3 data-i18n="how.priv_stats_t">Visit counter</h3>
+          <p data-i18n="how.priv_stats">Each page view sends one small request. The server keeps the date, the page and the referring site. To count unique visitors it makes a SHA-256 hash with a salt that changes every day, and deletes these hashes after 2 days. IP addresses are never stored, and nothing is counted if your browser sends Do Not Track or Global Privacy Control.</p>
+        </div>
+        <div class="card info-card">
+          <h3 data-i18n="how.priv_msg_t">Contact messages</h3>
+          <p data-i18n="how.priv_msg">Messages are saved in MySQL first, and I read them in /admin. The email is only a heads-up: if sending fails, the message is still saved.</p>
+        </div>
+      </div>
+      <p class="how-text" data-i18n="how.priv_cookie">This website's own code sets no cookies; the free hosting provider may set one technical security cookie to block bots.</p>
+    </div>
+  </section>
 
-    <h2 id="decisions">Decisions (ADRs)</h2>
-    <p>Each important choice is written down as an Architecture Decision Record in the repository's <code>docs/adr</code> folder:</p>
-    <ol>
-      <li>Plain HTML/JS + PHP on InfinityFree instead of a framework server</li>
-      <li>Automatic deploy with GitHub Actions over FTP</li>
-      <li>Self-hosted, cookie-free analytics</li>
-      <li>JSON translation files for three languages</li>
-      <li>Server-side anti-cheat for the clap counter</li>
-    </ol>
-    <p><a href="https://github.com/Alikhan7RK/[REPO-NAME]/tree/main/docs/adr" target="_blank" rel="noopener">Read the ADRs on GitHub ↗</a></p>
+  <!-- ===================== AI ===================== -->
+  <section id="ai" class="section" aria-labelledby="ai-title">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-num">05</span> / <span data-i18n="how.ai_eyebrow">AI</span></p>
+      <h2 id="ai-title" class="section-title" data-i18n="how.ai_title">How AI was used.</h2>
+      <ul class="how-list">
+        <li data-i18n="how.ai_claude">Claude Code in VS Code built the site from my prompts, one step at a time. I reviewed every step, tested it and asked for fixes. The prompts and notes are in docs/ai-log in the repository.</li>
+        <li data-i18n="how.ai_gemini">Gemini was used only for the design mockups and the concept of the 3D avatar.</li>
+        <li data-i18n="how.ai_avatar">The avatar illustrations are an AI-generated likeness of me, made by me with ChatGPT.</li>
+        <li data-i18n="how.ai_facts">Every fact on the site comes from my own content file; the AI was told never to invent anything.</li>
+      </ul>
+    </div>
+  </section>
 
-    <h2 id="next">What I'd improve next</h2>
-    <ul>
-      <li>Automated PHP tests for the API (PHPUnit) in the pipeline.</li>
-      <li>A staging copy of the site to test deploys before production.</li>
-      <li>Image optimisation (WebP/AVIF) during the build.</li>
-    </ul>
-  </main>
-  <footer class="site-footer">
-    <span>© 2026 Alikhan Ryskulov · <span data-i18n="footer.privacy">This site counts visits without cookies.</span></span>
-    <button type="button" class="btn install-btn" data-install hidden data-i18n="footer.install">Install app</button>
+  <!-- ===================== DECISIONS ===================== -->
+  <section id="decisions" class="section" aria-labelledby="adr-title">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-num">06</span> / <span data-i18n="how.adr_eyebrow">Decisions</span></p>
+      <h2 id="adr-title" class="section-title" data-i18n="how.adr_title">Why it's built this way.</h2>
+      <p class="how-text" data-i18n="how.adr_text">Each important choice is written down as an Architecture Decision Record (ADR) in the docs/adr folder:</p>
+      <ol class="how-list how-list-num">
+        <li data-i18n="how.adr_1">Plain HTML/JS front end and a PHP API on InfinityFree</li>
+        <li data-i18n="how.adr_2">Automatic deploy with GitHub Actions over FTP</li>
+        <li data-i18n="how.adr_3">Self-hosted, cookie-free visitor statistics</li>
+        <li data-i18n="how.adr_4">Three languages with JSON translation files</li>
+      </ol>
+      <p class="how-actions"><a class="btn btn-ghost" href="https://github.com/Alikhan7RK/personal-website/tree/main/docs/adr" target="_blank" rel="noopener noreferrer" data-i18n="how.adr_link">Read the ADRs on GitHub ↗</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-copy" data-i18n="footer.rights">© 2026 Alikhan Ryskulov</p>
+    <a class="footer-link" href="/" data-i18n="footer.home">Back to the main page</a>
     <span class="build-info" data-build-info></span>
-  </footer>
-</div>
+    <a class="footer-link back-to-top" href="#top" data-i18n="footer.top">Back to top ↑</a>
+  </div>
+</footer>
+
+<div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

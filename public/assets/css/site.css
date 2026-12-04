@@ -1149,3 +1149,174 @@ button, input, textarea { font: inherit; color: inherit; }
   .polaroid:hover, .polaroid:focus-visible { transform: rotate(var(--tilt, -3deg)); }
   .hero-circle { transform: none !important; }
 }
+
+/* ---------- Sub-pages: how-built.html and 404.html (Prompt 5) ---------- */
+.page-hero:not(.notfound) { min-height: 0; padding: 4rem 0 3rem; }
+.page-hero .section-title { margin-bottom: 1rem; }
+
+.how-text { max-width: 70ch; margin-top: 1.5rem; color: #d6d5d0; }
+.how-list { display: grid; gap: .75rem; max-width: 70ch; margin-top: 1.5rem; padding-left: 1.2rem; color: #d6d5d0; }
+.how-list li::marker { color: var(--lime); }
+.how-list-num { font-variant-numeric: tabular-nums; }
+.how-actions { margin-top: 2rem; }
+
+/* Architecture diagram: plain HTML boxes; the lines and arrowheads are CSS borders.
+   Phones: one column, each main box followed by its side box (indented).
+   Desktop: main boxes in a row, side boxes under them. */
+.arch { margin: 2.5rem 0 0; }
+.arch-grid {
+  display: grid;
+  grid-template-areas: "browser" "l3d" "n3d" "lapi" "api" "lmail" "mail" "ldb" "db" "ladmin" "admin";
+}
+.arch-browser { grid-area: browser; }
+.arch-api     { grid-area: api; }
+.arch-db      { grid-area: db; }
+.arch-3d      { grid-area: n3d; }
+.arch-mail    { grid-area: mail; }
+.arch-admin   { grid-area: admin; }
+.arch-link-api   { grid-area: lapi; }
+.arch-link-db    { grid-area: ldb; }
+.arch-link-3d    { grid-area: l3d; }
+.arch-link-mail  { grid-area: lmail; }
+.arch-link-admin { grid-area: ladmin; }
+
+.arch-node {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+}
+.arch-node h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: .4rem; }
+.arch-node p { color: var(--muted); font-size: .95rem; }
+.arch-node .arch-tag {
+  font-family: var(--mono);
+  font-size: .75rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: .35rem;
+}
+.arch-main { border-top: 3px solid var(--lime); }
+.arch-3d, .arch-mail, .arch-admin { margin-left: 1.5rem; border-style: dashed; }
+
+.arch-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: .5rem 0 .5rem 2.5rem;
+  font-family: var(--mono);
+  font-size: .75rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* line */
+.arch-link::before {
+  content: "";
+  position: absolute;
+  left: 1.25rem; top: 0; bottom: 0;
+  border-left: 2px solid var(--lime);
+}
+/* arrowhead (down by default) */
+.arch-link::after {
+  content: "";
+  position: absolute;
+  left: calc(1.25rem - 5px); bottom: 0;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--lime);
+  border-bottom: 0;
+}
+.arch-side { margin-left: 1.5rem; }
+.arch-side::before { border-left-style: dashed; border-color: var(--muted); }
+.arch-side::after { border-top-color: var(--muted); }
+.arch-up::after { bottom: auto; top: 0; border-top: 0; border-bottom: 8px solid var(--muted); }
+
+.arch-caption { margin-top: 1.25rem; max-width: 70ch; color: var(--muted); font-size: .9rem; }
+
+@media (min-width: 850px) {
+  .arch-grid {
+    grid-template-columns: 1fr 9rem 1fr 9rem 1fr;
+    grid-template-areas:
+      "browser lapi api  ldb db"
+      "l3d     .    lmail .   ladmin"
+      "n3d     .    mail  .   admin";
+  }
+  .arch-3d, .arch-mail, .arch-admin, .arch-side { margin-left: 0; }
+
+  /* main links: horizontal line with the label above it, arrow to the right */
+  .arch-link:not(.arch-side) {
+    justify-content: center;
+    text-align: center;
+    padding: 0 .75rem 1.75rem;
+  }
+  .arch-link:not(.arch-side)::before {
+    left: .5rem; right: .75rem; top: calc(50% + .5rem); bottom: auto;
+    border-left: 0;
+    border-top: 2px solid var(--lime);
+  }
+  .arch-link:not(.arch-side)::after {
+    left: auto; right: .25rem; bottom: auto; top: calc(50% + .5rem - 5px);
+    border: 6px solid transparent;
+    border-left: 8px solid var(--lime);
+    border-right: 0;
+  }
+  /* side links: vertical line in the middle of the column, label beside it */
+  .arch-side { min-height: 4rem; padding-left: calc(50% + 1rem); }
+  .arch-side::before { left: 50%; }
+  .arch-side::after { left: calc(50% - 5px); }
+}
+
+/* Deploy pipeline: numbered steps with arrows between them */
+.pipeline {
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem .5rem;
+  margin-top: 2rem;
+}
+.pipe-step {
+  counter-increment: step;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem .95rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: .9rem;
+}
+.pipe-step::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: .75rem;
+  color: var(--lime);
+}
+.pipe-step:not(.pipe-last)::after { content: "→"; content: "→" / ""; margin-left: .35rem; color: var(--muted); }
+.pipe-last { background: var(--lime); color: var(--on-lime); border-color: var(--lime); font-weight: 700; }
+.pipe-last::before { color: var(--on-lime); }
+.pipe-step code { font-family: var(--mono); font-size: .85rem; }
+
+/* Cards with a heading and a paragraph (security, privacy) */
+.info-grid { list-style: none; display: grid; gap: 1rem; margin-top: 2rem; }
+.info-card { padding: 1.25rem 1.35rem; }
+.info-card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: .45rem; }
+.info-card p { color: var(--muted); }
+@media (min-width: 580px) { .info-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .info-grid:not(.info-grid-2) { grid-template-columns: repeat(3, 1fr); } }
+
+/* 404 */
+.notfound .container { position: relative; }
+.notfound-code {
+  font-size: clamp(6rem, 28vw, 16rem);
+  font-weight: 900;
+  line-height: .9;
+  letter-spacing: -.06em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--border);
+  margin-bottom: 1rem;
+  user-select: none;
+}
+.notfound-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
