@@ -48,12 +48,13 @@ if ($tab === 'projects'):
   </div>
   <div class="table-wrap">
   <table>
-    <thead><tr><th>Order</th><th>Title</th><th>Tags</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <thead><tr><th>Order</th><th>Title</th><th>My role</th><th>Tags</th><th>Status</th><th>Updated</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($projects as $p): ?>
       <tr>
         <td><?= (int)$p['sort_order'] ?></td>
         <td><strong><?= e($p['title_en']) ?></strong><br><span class="muted mono"><?= e($p['slug']) ?></span></td>
+        <td><?= $p['role_en'] !== null && $p['role_en'] !== '' ? e($p['role_en']) : '<span class="muted">—</span>' ?><?php if (!$p['role_ru'] || !$p['role_kk']): ?><br><span class="muted">RU/KK role missing</span><?php endif; ?></td>
         <td><?php foreach (array_filter(array_map('trim', explode(',', $p['tags']))) as $t): ?><span class="tag"><?= e($t) ?></span><?php endforeach; ?></td>
         <td>
           <form method="post"><?= csrf_field() ?><input type="hidden" name="tab" value="projects"><input type="hidden" name="action" value="project_toggle"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
@@ -97,14 +98,20 @@ elseif ($tab === 'messages'):
 <?php
 // ---------------- STATS ----------------
 else:
-    $days = $pdo->query(
+    $since = today(-29);   // last 30 days, Almaty dates (computed in PHP, not CURDATE())
+    $q = function (string $sql) use ($pdo, $since): array {
+        $st = $pdo->prepare($sql);
+        $st->execute([$since]);
+        return $st->fetchAll();
+    };
+    $days = $q(
         "SELECT d.day, d.views, COALESCE(u.visitors,0) AS visitors
-           FROM (SELECT day, SUM(views) AS views FROM pageviews WHERE day >= CURDATE() - INTERVAL 29 DAY GROUP BY day) d
+           FROM (SELECT day, SUM(views) AS views FROM pageviews WHERE day >= ? GROUP BY day) d
       LEFT JOIN daily_uniques u ON u.day = d.day
        ORDER BY d.day DESC"
-    )->fetchAll();
-    $pages = $pdo->query("SELECT path, SUM(views) AS v FROM pageviews WHERE day >= CURDATE() - INTERVAL 29 DAY GROUP BY path ORDER BY v DESC LIMIT 10")->fetchAll();
-    $refs  = $pdo->query("SELECT ref_host, SUM(views) AS v FROM pageviews WHERE day >= CURDATE() - INTERVAL 29 DAY AND ref_host <> '' GROUP BY ref_host ORDER BY v DESC LIMIT 10")->fetchAll();
+    );
+    $pages = $q("SELECT path, SUM(views) AS v FROM pageviews WHERE day >= ? GROUP BY path ORDER BY v DESC LIMIT 10");
+    $refs  = $q("SELECT ref_host, SUM(views) AS v FROM pageviews WHERE day >= ? AND ref_host <> '' GROUP BY ref_host ORDER BY v DESC LIMIT 10");
     $totalViews = array_sum(array_column($days, 'views'));
     $totalVisitors = array_sum(array_column($days, 'visitors'));
     $max = max(1, ...array_map('intval', array_column($days, 'views') ?: [1]));

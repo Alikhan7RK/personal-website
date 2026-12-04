@@ -12,9 +12,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     check_csrf();
     $cfg = config();
 
-    // Max 5 attempts per 15 minutes per visitor → slows down password guessing
-    if (!rate_limit('login', 5, 900)) {
-        $error = 'Too many attempts. Wait 15 minutes and try again.';
+    // 5 wrong passwords in 15 minutes (per IP) → login locked for 15 minutes
+    if (login_locked()) {
+        $error = 'Too many wrong attempts. Wait 15 minutes and try again.';
     } else {
         $user = (string)($_POST['user'] ?? '');
         $pass = (string)($_POST['password'] ?? '');
@@ -25,14 +25,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             && password_verify($pass, $hash);
 
         if ($ok) {
-            session_regenerate_id(true);           // new session ID after login (stops session fixation)
+            login_clear();
+            session_regenerate_id(true);          // new session ID after login (stops session fixation)
             $_SESSION['admin'] = true;
             $_SESSION['last_seen'] = time();
             unset($_SESSION['csrf']);
             header('Location: /admin/');
             exit;
         }
-        $error = 'Wrong username or password.';   // same message for both, so attackers learn nothing
+        login_failed();
+        $error = login_locked()
+            ? 'Too many wrong attempts. Wait 15 minutes and try again.'
+            : 'Wrong username or password.';   // same message for both, so attackers learn nothing
     }
 }
 ?>

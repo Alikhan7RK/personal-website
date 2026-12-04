@@ -54,9 +54,11 @@ run(function () {
             ->execute([$day]);
     }
 
+    // Privacy: visitor hashes are kept for 2 days only (Almaty dates). Cheap primary-key delete, so run it every time.
+    $pdo->prepare('DELETE FROM daily_visitors WHERE day < ?')->execute([today(-2)]);
     if (random_int(1, 100) === 1) {
-        $pdo->prepare('DELETE FROM daily_visitors WHERE day < DATE_SUB(?, INTERVAL 2 DAY)')->execute([$day]);
-        $pdo->prepare('DELETE FROM rate_limits WHERE window_start < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)')->execute();
+        $old = (new DateTimeImmutable('-1 day', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+        $pdo->prepare('DELETE FROM rate_limits WHERE window_start < ?')->execute([$old]);
     }
 
     http_response_code(204);

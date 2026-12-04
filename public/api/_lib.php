@@ -91,10 +91,14 @@ function require_same_origin(): void
     }
 }
 
-/** Today's date in Almaty, as Y-m-d. */
-function today(): string
+/**
+ * Date in Almaty as Y-m-d, computed in PHP (not MySQL CURDATE(), which uses the server's time zone),
+ * so stats days change at midnight in Almaty. $offsetDays = -2 gives the day before yesterday.
+ */
+function today(int $offsetDays = 0): string
 {
-    return (new DateTimeImmutable('now', new DateTimeZone('Asia/Almaty')))->format('Y-m-d');
+    $d = new DateTimeImmutable('now', new DateTimeZone('Asia/Almaty'));
+    return ($offsetDays ? $d->modify("{$offsetDays} days") : $d)->format('Y-m-d');
 }
 
 /**
@@ -133,6 +137,55 @@ function rate_limit(string $bucket, int $max, int $windowSeconds, ?string $who =
     $pdo->prepare('UPDATE rate_limits SET hits = hits + 1 WHERE bucket = ? AND visitor_hash = ?')
         ->execute([$bucket, $who]);
     return true;
+}
+
+/*
+ * Admin login lockout. Only WRONG passwords are counted, keyed by a hash of the IP address
+ * (never the IP itself) in rate_limits, bucket "login".
+ * 5 wrong attempts within 15 minutes lock the login for 15 minutes; a correct login clears the counter.
+ */
+const LOGIN_MAX_FAILS = 5;
+const LOGIN_WINDOW    = 900; // seconds (15 minutes)
+
+/** Hash of the visitor's IP with our secret. Not reversible, not stored anywhere else. */
+function ip_hash(): string
+{
+    return hash('sha256', config()['secret'] . '|login|' . ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'));
+}
+
+/** Returns the row for this IP if it is still inside its 15-minute window, else null. */
+function login_row(): ?array
+{
+    $st = db()->prepare("SELECT window_start, hits FROM rate_limits WHERE bucket = 'login' AND visitor_hash = ?");
+    $st->execute([ip_hash()]);
+    $row = $st->fetch();
+    $cutoff = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-' . LOGIN_WINDOW . ' seconds');
+    if (!$row || new DateTimeImmutable($row['window_start'], new DateTimeZone('UTC')) < $cutoff) {
+        return null;
+    }
+    return $row;
+}
+
+function login_locked(): bool
+{
+    $row = login_row();
+    return $row !== null && (int)$row['hits'] >= LOGIN_MAX_FAILS;
+}
+
+/** Record one wrong password. The 5th one restarts the window, so the lock lasts 15 minutes from then. */
+function login_failed(): void
+{
+    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    $row = login_row();
+    $hits = $row ? (int)$row['hits'] + 1 : 1;
+    $start = ($row && $hits < LOGIN_MAX_FAILS) ? $row['window_start'] : $now;
+    db()->prepare("REPLACE INTO rate_limits (bucket, visitor_hash, window_start, hits) VALUES ('login', ?, ?, ?)")
+        ->execute([ip_hash(), $start, $hits]);
+}
+
+function login_clear(): void
+{
+    db()->prepare("DELETE FROM rate_limits WHERE bucket = 'login' AND visitor_hash = ?")->execute([ip_hash()]);
 }
 
 /** Pick a supported language from ?lang=, default English. */
