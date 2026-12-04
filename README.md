@@ -13,6 +13,11 @@ Live: https://alikhan-ryskulov.wuaze.com
   Without PHP, projects load from `public/data/sample-projects.<lang>.json`.
 - Full site: create the database from `setup/schema.sql` and `setup/seed-projects.sql`, copy
   `public/api/config.example.php` to `public/api/config.php`, then run `php -S localhost:8000 -t public`.
+- Email notifications on Windows XAMPP: XAMPP's PHP has no current CA bundle, so Gmail SMTP fails with
+  `certificate verify failed`. Download https://curl.se/ca/cacert.pem to `C:\xampp\php\extras\ssl\cacert.pem`
+  and set `openssl.cafile` and `curl.cainfo` to that path in `C:\xampp\php\php.ini`. Never turn off
+  certificate verification in the code. If it still fails, an antivirus that scans email or HTTPS (Avast
+  Mail Shield did here) may be replacing Gmail's certificate: turn off its outbound SMTP scanning.
 
 More detail: `AGENTS.md` (rules), `docs/ARCHITECTURE.md`, `docs/ai-log/` (prompts and answers).
 
