@@ -16,12 +16,25 @@
     "how": "How it's built",
     "skip": "Skip to content",
     "language": "Language",
-    "menu": "Menu"
+    "menu": "Menu",
+    "sections": "Sections"
   },
   "header": {
     "logo_label": "Alikhan Ryskulov, home",
     "sound_off": "Sound off",
-    "terminal_label": "Go to the terminal"
+    "terminal_label": "Go to the terminal",
+    "sound": "Sound",
+    "sound_on": "Sound on"
+  },
+  "status": {
+    "city": "Almaty",
+    "asleep": "probably asleep",
+    "waking": "probably waking up",
+    "kbtu": "probably at KBTU",
+    "gym": "probably at the gym",
+    "football": "probably playing football",
+    "running": "probably out for a run",
+    "coding": "probably coding"
   },
   "hero": {
     "eyebrow": "Software / AI / KBTU",
@@ -132,6 +145,34 @@
     "run": "Run",
     "avatar_alt": "Illustrated avatar of Alikhan with arms crossed"
   },
+  "terminal": {
+    "help_intro": "Commands:",
+    "h_help": "show this list",
+    "h_about": "who I am",
+    "h_skills": "languages and tools",
+    "h_projects": "what I have built",
+    "h_education": "where I study",
+    "h_hobbies": "life outside the code",
+    "h_contact": "how to reach me",
+    "h_lang": "switch the site language",
+    "h_theme": "terminal colours",
+    "h_clear": "clear the screen",
+    "h_dombyra": "a little music",
+    "h_marathon": "my half marathon",
+    "skills_intro": "Languages, tools and frameworks:",
+    "projects_intro": "Projects:",
+    "projects_hint": "Details and GitHub links are in the Projects section.",
+    "lang_ok": "Language: English.",
+    "lang_usage": "Usage: lang kk | ru | en",
+    "theme_ok": "Theme: {name}.",
+    "theme_usage": "Usage: theme lime | amber | cyan",
+    "dombyra_1": "♪ ♫ The dombyra is the Kazakh traditional string instrument.",
+    "dombyra_2": "I play it in my free time. With the sound on, you hear a few notes.",
+    "marathon_1": "Almaty Marathon 2026: half marathon, 21.1 km.",
+    "marathon_2": "Finished! Chip time 2:25:48.",
+    "unknown": "Command not found: {cmd}. Type help to see the commands.",
+    "konami": "↑↑↓↓←→←→BA: cheat code accepted. The terminal is yours."
+  },
   "contact": {
     "eyebrow": "Contact",
     "title": "Let's connect.",
@@ -165,6 +206,9 @@
     "dev_build": "local development build",
     "commit_title": "See this commit on GitHub",
     "install": "Install app"
+  },
+  "toast": {
+    "copied": "Copied from alikhan-ryskulov.wuaze.com"
   },
   "notfound": {
     "title": "404: page not found",

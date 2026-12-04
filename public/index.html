@@ -20,6 +20,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
 
 <header class="site-header">
   <div class="header-inner">
@@ -38,7 +39,8 @@
         </ul>
       </nav>
       <div class="header-tools">
-        <button type="button" class="pill-btn sound-toggle" id="sound-toggle" aria-pressed="false" data-i18n="header.sound_off">Sound off</button>
+        <p class="status-pill" id="status-pill" hidden><span class="status-dot" aria-hidden="true"></span><span class="status-time"></span> <span class="status-sep" aria-hidden="true">·</span> <span class="status-text"></span></p>
+        <button type="button" class="pill-btn sound-toggle" id="sound-toggle" aria-pressed="false">Sound off</button>
         <a class="pill-btn term-btn" id="terminal-shortcut" href="#playground" aria-label="Go to the terminal" data-i18n-attr="aria-label:header.terminal_label">&gt;_</a>
       </div>
     </div>
@@ -55,6 +57,18 @@
     </button>
   </div>
 </header>
+
+<nav class="side-dots" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
+  <ul>
+      <li><a href="#home"><span class="side-dot-label" data-i18n="nav.home">Home</span></a></li>
+      <li><a href="#projects"><span class="side-dot-label" data-i18n="nav.projects">Projects</span></a></li>
+      <li><a href="#about"><span class="side-dot-label" data-i18n="nav.about">About</span></a></li>
+      <li><a href="#education"><span class="side-dot-label" data-i18n="nav.education">Education</span></a></li>
+      <li><a href="#life"><span class="side-dot-label" data-i18n="nav.life">Life</span></a></li>
+      <li><a href="#playground"><span class="side-dot-label" data-i18n="nav.playground">Playground</span></a></li>
+      <li><a href="#contact"><span class="side-dot-label" data-i18n="nav.contact">Contact</span></a></li>
+  </ul>
+</nav>
 
 <main id="main">
 
@@ -279,28 +293,28 @@
 
       <ul class="polaroids">
         <li>
-          <figure class="polaroid">
+          <figure class="polaroid" tabindex="0">
             <img src="/img/marathon-finish.webp" width="750" height="1000" loading="lazy"
                  alt="Alikhan holding his Almaty Marathon 2026 finisher medal" data-i18n-attr="alt:life.photo_marathon_alt">
             <figcaption data-i18n="life.photo_marathon_caption">Almaty Marathon</figcaption>
           </figure>
         </li>
         <li>
-          <figure class="polaroid">
+          <figure class="polaroid" tabindex="0">
             <img src="/img/football-stadium.webp" width="750" height="1000" loading="lazy"
                  alt="Alikhan at a football stadium during a match" data-i18n-attr="alt:life.photo_football_alt">
             <figcaption data-i18n="life.photo_football_caption">Game day</figcaption>
           </figure>
         </li>
         <li>
-          <figure class="polaroid">
+          <figure class="polaroid" tabindex="0">
             <img src="/img/brooklyn-bridge.webp" width="750" height="1000" loading="lazy"
                  alt="Alikhan on the Brooklyn Bridge at night" data-i18n-attr="alt:life.photo_bridge_alt">
             <figcaption data-i18n="life.photo_bridge_caption">Brooklyn Bridge</figcaption>
           </figure>
         </li>
         <li>
-          <figure class="polaroid">
+          <figure class="polaroid" tabindex="0">
             <img src="/img/alikhan-lake.webp" width="750" height="1000" loading="lazy"
                  alt="Alikhan smiling by a lake at dusk" data-i18n-attr="alt:life.photo_lake_alt">
             <figcaption data-i18n="life.photo_lake_caption">Summer 2025</figcaption>
@@ -440,5 +454,7 @@
     <a class="footer-link back-to-top" href="#home" data-i18n="footer.top">Back to top ↑</a>
   </div>
 </footer>
+
+<div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -19,6 +19,9 @@ let opener = null;      // the card button that opened the modal, gets focus bac
 let openSlug = null;
 let request = 0;        // ignore answers to older requests after a quick language switch
 
+/** The projects shown now, in the current language (used by the terminal). */
+export const getProjects = () => projects;
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -120,6 +123,8 @@ function openModal(slug, from) {
 function render() {
   grid.textContent = '';
   projects.forEach((p) => grid.append(card(p)));
+  // effects.js (reveal) and terminal.js (projects command) listen for this.
+  document.dispatchEvent(new CustomEvent('projects:rendered'));
   if (modal.open) {
     // Language changed while the modal was open: show the same project in the new language
     // and point the focus-return at the new card button.
