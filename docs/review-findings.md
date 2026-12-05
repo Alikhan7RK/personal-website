@@ -5,24 +5,29 @@
 - **Scope:** `public/` (HTML, CSS, JS modules, PHP API, private admin panel, `.htaccess`), `setup/*.sql`,
   `.github/workflows/deploy.yml`. Vendored three.js and PHPMailer were not reviewed. `public/api/config.php` was
   not opened.
-- **Status:** findings only, **nothing is fixed yet**. The private admin folder is written as `<admin>/`.
+- **Status:** the site owner's decisions were applied on 2026-12-06 (Prompt 8b, see
+  [ai-log/08b-review-fixes.md](ai-log/08b-review-fixes.md)): 5 accepted and fixed, 1 corrected and fixed,
+  1 rejected, 3 deferred as known issues. The private admin folder is written as `<admin>/`.
 - **Severity:** High = a required feature or acceptance criterion fails; Medium = wrong behaviour users or the
   owner will notice, or a rule in AGENTS.md is broken; Low = edge case, hardening or polish.
 
 ## Summary
 
-| ID | Severity | File:line | Problem (short) |
-|---|---|---|---|
-| F-01 | Medium | `<admin>/index.php:64`, `<admin>/index.php:89`, `public/api/_lib.php:39` | Admin timestamps show server time, not Asia/Almaty |
-| F-02 | Low (UX) | `public/assets/css/site.css:705`, `public/assets/js/about.js:92` | Badge flip feels slow (~1 s) |
-| F-03 | High | `public/index.html` (#playground), `public/robots.txt` | Capture-the-flag mode (Int. 15, AC-16) is not built |
-| F-04 | Medium | `public/api/track.php:59-62`, `public/api/_lib.php:124` | Visitor hashes in `rate_limits` can outlive the 2-day rule |
-| F-05 | Low | `public/assets/js/i18n.js:75-91` | Fast language clicks can end in the wrong language |
-| F-06 | Low | `public/api/contact.php:19`, `public/api/_lib.php:77` | Long messages over 10 KB get misleading errors |
-| F-07 | Low | `public/.htaccess:53` | Live Referrer-Policy is not the one set in `.htaccess` |
-| F-08 | Low | `public/api/_lib.php:91` | Same-origin check always trusts `localhost` |
-| F-09 | Low | `<admin>/project.php:55` | URL check accepts protocol-relative `//other-site` links |
-| F-10 | Nit | `<admin>/_auth.php:101`, `<admin>/login.php:50` | Admin pages have no favicon → a 404 on every page load |
+| ID | Severity | File:line | Problem (short) | Decision | Reason |
+|---|---|---|---|---|---|
+| F-01 | Medium | `<admin>/index.php:64`, `<admin>/index.php:89`, `public/api/_lib.php:39` | Admin timestamps show server time, not Asia/Almaty | **Accepted, fixed** | `db()` now runs `SET time_zone = '+05:00'`, so `created_at` / `updated_at` show Almaty time. Kazakhstan is UTC+5 all year, and a fixed offset needs no MySQL time-zone tables. |
+| F-02 | Low (UX) | `public/assets/css/site.css:705`, `public/assets/js/about.js:92` | Badge flip feels slow (~1 s) | **Corrected, fixed** | The suggested overshoot curve was not wanted. Now `transform .4s cubic-bezier(.2, .8, .2, 1)`: a smooth ease-out with no overshoot or bounce. Still instant with reduced motion (global rule). |
+| F-03 | High | `public/index.html` (#playground), `public/robots.txt` | Capture-the-flag mode (Int. 15, AC-16) is not built | **Rejected** | Dropped on purpose. After the Safe Browsing incident, hidden or encoded content (base64, Caesar text, a `/vault/` page hidden by robots.txt) could look suspicious to scanners. Int. 15 and AC-16 are marked out of scope in AGENTS.md; T22 is removed from the test plan. |
+| F-04 | Medium | `public/api/track.php:59-62`, `public/api/_lib.php:124` | Visitor hashes in `rate_limits` can outlive the 2-day rule | **Accepted, fixed** | Keeps the 2-day privacy promise: every tracked visit now deletes `rate_limits` rows older than 1 day (every rate-limit window is 1 hour or less) and `daily_visitors` rows older than 2 days. |
+| F-05 | Low | `public/assets/js/i18n.js:75-91` | Fast language clicks can end in the wrong language | **Deferred (known issue)** | Needs two clicks during one slow request, and one more click fixes it. A "latest request wins" counter can be added later. |
+| F-06 | Low | `public/api/contact.php:19`, `public/api/_lib.php:77` | Long messages over 10 KB get misleading errors | **Deferred (known issue)** | Only very long Cyrillic/emoji messages near the 3000-character limit are affected; normal messages are far below 10 KB. |
+| F-07 | Low | `public/.htaccess:53` | Live Referrer-Policy is not the one set in `.htaccess` | **Deferred (known issue)** | The header is set by the hosting layer, not by our code, and the leak is small (a page URL with `?lang=`). A `<meta name="referrer">` can be added later. |
+| F-08 | Low | `public/api/_lib.php:91` | Same-origin check always trusts `localhost` | **Accepted, fixed** | `localhost` / `127.0.0.1` are trusted only when `debug` is on or the server itself runs on localhost. With production settings `Origin: http://localhost` gets 403. |
+| F-09 | Low | `<admin>/project.php:55` | URL check accepts protocol-relative `//other-site` links | **Accepted, fixed** | New `is_safe_url()` in `_lib.php` accepts only `https://…` or a single-slash path on this site. `//other-site`, a slash followed by a backslash, `http://` and other schemes are rejected; the GitHub field must start with `https://github.com/`. |
+| F-10 | Nit | `<admin>/_auth.php:101`, `<admin>/login.php:50` | Admin pages have no favicon → a 404 on every page load | **Accepted, fixed** | Both admin layouts now link `/icons/icon-192.png`, like the public pages. |
+
+The fixes are checked by `tests/review-fixes.php` (F-01, F-04, F-08, F-09, F-10) and by `tests/e2e.mjs` test T18
+(F-02); results are in [test-plan.md](test-plan.md). Line numbers above refer to commit `390dae2`.
 
 ## Details
 

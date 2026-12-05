@@ -99,6 +99,7 @@ function admin_header(string $title, string $active = ''): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> · Admin</title>
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="stylesheet" href="<?= ADMIN_PATH ?>/admin.css?v=dev">
 <script src="<?= ADMIN_PATH ?>/admin.js?v=dev" defer></script>
 </head>

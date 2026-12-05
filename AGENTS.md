@@ -39,7 +39,9 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
                         messages, stats. noindex; never link to it from public pages or robots.txt
   setup/hash.php        one-time password-hash helper (never deployed by CI)
 setup/schema.sql, setup/seed-projects.sql   database tables + the 4 projects (seed is the only place projects are inserted)
-docs/                   design mockups (docs/design), ADRs (docs/adr), architecture notes, AI log
+docs/                   design mockups (docs/design), ADRs (docs/adr), architecture notes, AI log,
+                        test plan (docs/test-plan.md), review findings (docs/review-findings.md)
+tests/                  automatic checks for the test plan (headless Chrome, link check, PHP review-fix checks)
 .github/workflows/deploy.yml   checks + FTP deploy on push to main
 content.md              THE source of truth for every fact on the site
 ```
@@ -95,15 +97,10 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
     links to its card in #projects. Skills only from content.md (Python, Java, JavaScript, TypeScript, SQL,
     Git, Linux, Cisco networking, Angular, Django REST Framework, PostgreSQL, PyTorch, YOLO, the 4 projects).
     Built as accessible HTML buttons + an SVG for the lines; works as a plain list on phones.
-15. Capture-the-flag mode: a "Play capture the flag" button in #playground opens a small panel that counts
-    flags found (saved in localStorage). Five flags in the format AR{...}:
-    1) an HTML comment in index.html (found with View Source); 2) a base64 string shown in the CTF panel
-       (decode with atob); 3) a Caesar-shifted text with a shift dial in the panel; 4) robots.txt disallows
-       /vault/ and public/vault/index.html shows the flag (noindex); 5) hidden in the footer (e.g. title
-       attribute). The visitor types flags into the panel; correct ones are checked by comparing a SHA-256
-       hash (crypto.subtle), so the flags are not readable in plain text in the JS.
-       Finding all 5 shows "5/5 — you'd pass my interview." Contacts are ALWAYS visible; the game never hides
-       real content. Flags and texts translated.
+15. OUT OF SCOPE (dropped on purpose, review finding F-03): capture-the-flag mode (a CTF panel with five
+    hidden flags: HTML comment, base64 string, Caesar text, a /vault/ page disallowed in robots.txt, footer).
+    After the Google Safe Browsing incident, hidden or encoded content could look suspicious to scanners.
+    Do NOT build it: no hidden flags, no encoded strings, no /vault/ page, no robots.txt trap.
 
 ## Back end rules (PHP + MySQL)
 - PDO prepared statements only (ATTR_EMULATE_PREPARES = false); utf8mb4 everywhere.
@@ -161,5 +158,5 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - AC-12 With prefers-reduced-motion, no animation, tilt, cursor or 3D motion runs.
 - AC-13 The admin panel requires login; wrong password 5 times locks login for 15 minutes; forms reject missing CSRF tokens.
 - AC-14 A visit is counted in admin → Stats without any cookie set by our own code.
-- AC-15 The lanyard badge, skill tree and CTF panel work with keyboard only and on a phone.
-- AC-16 Each of the 5 CTF flags can be found and is accepted; a wrong flag shows a translated message.
+- AC-15 The lanyard badge and skill tree work with keyboard only and on a phone (the CTF panel is out of scope).
+- AC-16 OUT OF SCOPE (CTF mode dropped on purpose, see interaction 15 and docs/review-findings.md F-03).

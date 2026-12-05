@@ -41,6 +41,9 @@ function db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,   // real prepared statements → no SQL injection
         ]);
+        // Show TIMESTAMP columns (created_at, updated_at) in Almaty time. Kazakhstan is UTC+5 all year;
+        // a fixed offset works without MySQL's time-zone tables, which shared hosts often lack.
+        $pdo->exec("SET time_zone = '+05:00'");
     }
     return $pdo;
 }
@@ -88,10 +91,24 @@ function require_same_origin(): void
     $host = config()['site_host'] ?? ($_SERVER['HTTP_HOST'] ?? '');
     $origin = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
     $originHost = $origin !== '' ? parse_url($origin, PHP_URL_HOST) : null;
-    $allowed = [$host, $_SERVER['HTTP_HOST'] ?? '', 'localhost', '127.0.0.1'];
+    $allowed = [$host, $_SERVER['HTTP_HOST'] ?? ''];
+    // Development only: trust localhost when debug is on or the server itself runs on localhost.
+    $serverHost = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+    if (!empty(config()['debug']) || in_array($serverHost, ['localhost', '127.0.0.1'], true)) {
+        array_push($allowed, 'localhost', '127.0.0.1');
+    }
     if ($originHost === null || !in_array($originHost, $allowed, true)) {
         fail('Forbidden', 403);
     }
+}
+
+/**
+ * Link check for the admin project form: an https:// URL or a path on this site ("/img/x.webp").
+ * Rejects http://, other schemes, and "//other-site" or "/\other-site" (browsers treat both as another site).
+ */
+function is_safe_url(string $u): bool
+{
+    return (bool)preg_match('~^(https://[^/\\\\\s]+|/(?![/\\\\]))\S*$~', $u);
 }
 
 /**

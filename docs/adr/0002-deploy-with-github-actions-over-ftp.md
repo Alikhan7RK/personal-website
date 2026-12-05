@@ -18,3 +18,10 @@ A GitHub Actions workflow runs on every push to `main`: a `check` job (PHP lint,
 - **Pro:** The footer proves which version is live.
 - **Con:** FTP credentials live in GitHub Secrets; they must never be printed in logs.
 - **Con:** `api/config.php` is excluded from the upload and managed by hand once.
+
+## Update 2026-12-06 (final site)
+
+Still accurate, with two additions. The `check` job also validates the JSON files and fails when an own CSS/JS
+URL has no `?v=dev`; the `deploy` job replaces every `?v=dev` with the short commit hash before the upload, so
+browsers load new CSS/JS after each deploy (cache busting). The upload goes to
+`/alikhan-ryskulov.freedev.app/htdocs/` (new domain, see ADR 0005) and excludes `api/config.php` and `setup/`.

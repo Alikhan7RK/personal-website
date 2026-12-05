@@ -54,12 +54,12 @@ run(function () {
             ->execute([$day]);
     }
 
-    // Privacy: visitor hashes are kept for 2 days only (Almaty dates). Cheap primary-key delete, so run it every time.
+    // Privacy: visitor hashes are kept for 2 days at most (Almaty dates). Both deletes run on every tracked
+    // visit. rate_limits also holds daily visitor hashes (track, contact) and salted IP hashes (login);
+    // every rate-limit window is 1 hour or shorter, so rows older than 1 day are never needed. The table is tiny.
     $pdo->prepare('DELETE FROM daily_visitors WHERE day < ?')->execute([today(-2)]);
-    if (random_int(1, 100) === 1) {
-        $old = (new DateTimeImmutable('-1 day', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-        $pdo->prepare('DELETE FROM rate_limits WHERE window_start < ?')->execute([$old]);
-    }
+    $old = (new DateTimeImmutable('-1 day', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    $pdo->prepare('DELETE FROM rate_limits WHERE window_start < ?')->execute([$old]);
 
     http_response_code(204);
 });

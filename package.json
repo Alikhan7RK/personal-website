@@ -1,6 +1,6 @@
 {
   "name": "alikhan-ryskulov-site",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Portfolio of Alikhan Ryskulov: static front end, PHP + MySQL back end, deployed to InfinityFree with GitHub Actions.",
   "scripts": {

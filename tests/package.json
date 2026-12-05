@@ -1,0 +1,14 @@
+{
+  "name": "alikhan-ryskulov-site-tests",
+  "private": true,
+  "type": "module",
+  "description": "Automatic checks for docs/test-plan.md (not deployed, not used by the site).",
+  "scripts": {
+    "e2e": "node e2e.mjs",
+    "links": "node link-check.mjs",
+    "live": "node live-check.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

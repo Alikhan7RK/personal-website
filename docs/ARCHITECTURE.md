@@ -1,62 +1,132 @@
 # Architecture
 
+How the final site (version 1.1.0) is put together. Rules for changing it are in [AGENTS.md](../AGENTS.md); the
+reasons behind the big choices are in the [ADRs](adr/README.md). The private admin panel is written as `<admin>/`:
+its path is not published.
+
 ## Constraints
 
-- **Hosting:** InfinityFree free plan → Apache + PHP 8 + MySQL. No Node/Python server, no SSH, no cron, FTP only.
+- **Hosting:** InfinityFree free plan → Apache + PHP 8 + MySQL. No Node/Python server, no SSH, no cron,
+  no PHP `mail()`, FTP only.
 - **Budget:** 0 ₸. Everything must be free.
-- **Course goal:** show the full software engineering cycle: code → test → deploy → secure → document.
+- **Course goal:** show the full software engineering cycle: plan → code → test → review → deploy → document.
 
-## Components
+## Overview
 
-### Front end (`public/`)
-Plain HTML pages that all load one entry script, `assets/js/main.js`. It starts each feature module only if that feature's HTML is on the page:
+```
+Browser ──HTTPS──> Apache (.htaccess: HTTPS, CSP, cache rules, deny rules, 403/404 → 404.html)
+  │  index.html, how-built.html, 404.html          static pages, one entry script: assets/js/main.js
+  │  /i18n/<lang>.json                             all UI text (kk, ru, en)
+  ├─ GET  /api/projects.php?lang=  ──> PHP ──PDO──> MySQL (projects)
+  ├─ POST /api/contact.php         ──> PHP ──PDO──> MySQL (messages) ──> optional Gmail SMTP (PHPMailer)
+  └─ POST /api/track.php (beacon)  ──> PHP ──PDO──> MySQL (pageviews, daily_visitors, daily_uniques)
+Owner ──> /<admin>/  (PHP pages: login, projects CRUD, messages, stats)  ──PDO──> MySQL
+GitHub push to main ──> Actions: checks ──> FTP upload of public/
+```
+
+## Front end (`public/`)
+
+One scrolling page, `index.html`, with the sections `#home #projects #about #education #life #playground #contact`,
+plus `how-built.html` and `404.html`. Plain HTML, one stylesheet (`assets/css/site.css`) and vanilla ES modules.
+No build step, no CDN, no external fonts. Every page loads `assets/js/main.js`, which starts each feature only if its
+HTML is on the page. Every own CSS/JS URL and module import ends in `?v=dev`; the deploy stamps the commit into it.
 
 | Module | Job |
 |---|---|
-| `i18n.js` | Loads `/i18n/<lang>.json`, fills `[data-i18n]` elements, emits a `langchange` event |
-| `projects.js` | Fetches projects (falls back to `/data/sample-projects.<lang>.json` with a "Demo data" note), renders the cards with the ink hover and the details `<dialog>` |
-| `claps.js` | Clap widget: optimistic UI, batches fast clicks into one request |
-| `contact.js` | Client-side validation (same rules as the server), sends JSON |
+| `i18n.js` | Language from `?lang` → `localStorage` → browser → English; loads `/i18n/<lang>.json`, fills `[data-i18n]` and `[data-i18n-attr]`, sets `html lang` and the title, fires `langchange` |
+| `effects.js` | Mobile menu, active section link (`aria-current`), side dots and progress bar, reveal on scroll, hero tilt, Almaty status pill, copy toast, December snow |
+| `projects.js` | Fetches `/api/projects.php?lang=` (falls back to `/data/sample-projects.<lang>.json` with a "Demo data" note), renders the cards with the ink hover and the accessible details `<dialog>` |
+| `about.js` | Lanyard badge (swing, drag, flip by click/Enter/Space) and the skill tree (HTML buttons + SVG lines, a list on phones) |
+| `terminal.js` | Playground terminal: commands, 3 colour themes, history, `>_` header button and Konami code to focus it |
+| `avatar3d.js` | 3D mini-me with three.js (vendored in `assets/js/vendor/`); picture fallback without WebGL or with reduced motion |
+| `sound.js` | Sound toggle, Web Audio clicks, off by default |
+| `contact.js` | Client-side validation (same rules as the server), honeypot, POST as JSON, translated errors |
 | `track.js` | One `sendBeacon` per page view; skipped for DNT/GPC and on localhost |
-| `build-info.js` | Shows version + commit from `/build-info.json` |
-| `pwa.js` | Registers the service worker, shows "Install app" |
+| `build-info.js` | Version and commit from `/build-info.json` in the footer |
 
-### API (`public/api/`)
-Small PHP endpoints that speak JSON. All share `_lib.php` (config, PDO, JSON responses, rate limiter, visitor hash, same-origin check).
+All motion is off with `prefers-reduced-motion`. Data from the API is shown with `textContent` / `createElement`
+only; there are no inline scripts, styles or handlers, so the strict CSP (`'self'` only) holds.
 
-| Endpoint | Methods | Notes |
+## API (`public/api/`)
+
+Small PHP endpoints that speak JSON. All share `_lib.php`: config, PDO (`utf8mb4`, real prepared statements,
+session time zone `+05:00` = Almaty), JSON responses, same-origin check, fixed-window rate limiter, daily visitor
+hash, login lockout helpers, `is_safe_url()` for the admin form. Files starting with `_`, `config*.php` and `lib/`
+are blocked from the web.
+
+| Endpoint | Method | Notes |
 |---|---|---|
-| `projects.php?lang=` | GET | Published projects in one language (English fallback) + clap totals. Cached 60 s. |
-| `claps.php` | GET, POST | Totals + "mine"; POST adds 1–10 claps, capped per visitor per day inside a transaction with `SELECT … FOR UPDATE` |
-| `contact.php` | POST | Validation, honeypot, 3/hour limit, insert into `messages` |
-| `track.php` | POST | Page view + unique visitor counting, bot filter |
-| `me.json` | GET | Static profile data |
+| `projects.php?lang=` | GET | Published projects in one language (English fallback), cached 60 s |
+| `contact.php` | POST | Same-origin check, honeypot, validation (422 with error codes), 3 messages/hour per visitor, insert into `messages` **first**, then the optional email (`_notify.php`) |
+| `track.php` | POST | Same-origin check, bot filter, page view + unique visitor counting; on every visit deletes visitor hashes older than allowed |
 
-### Admin (`public/manage-igmaolxq/`, URL `/manage-igmaolxq/`)
-Server-rendered PHP pages. `_auth.php` handles the session cookie (`HttpOnly`, `SameSite=Strict`, path = `ADMIN_PATH` from `api/_lib.php`), idle timeout, CSRF tokens and the page layout.
-- `login.php`: rate-limited, `password_verify`, `session_regenerate_id`
-- `index.php`: tabs for projects (publish/hide, delete), messages (read/unread, delete) and stats (30-day chart, top pages, referrers, claps)
-- `project.php`: create/edit with server-side validation and unique slug check
+The same-origin check accepts the live host only; `localhost` is accepted only when `debug` is on or the server
+itself runs on localhost. `_notify.php` sends the email through Gmail SMTP with PHPMailer (`lib/phpmailer/`)
+only when `notify_enabled` is true in `config.php`; a failed send is written to the PHP error log without secrets.
+`config.php` holds all secrets, is git-ignored, blocked by `.htaccess` and never uploaded by CI.
 
-### Database (`setup/schema.sql`)
+## Admin panel (`public/<admin>/`)
+
+Server-rendered PHP pages at an unlinked path (not in robots.txt, `noindex` meta and `X-Robots-Tag` header).
+`_auth.php` handles the session cookie (`HttpOnly`, `SameSite=Strict`, path = the admin path), the 30-minute idle
+timeout, CSRF tokens and the page layout.
+
+- `login.php`: CSRF token, `password_verify`, `session_regenerate_id`, 5 wrong attempts → locked for 15 minutes
+  (counted per salted IP hash, never the IP).
+- `index.php`: tabs Projects (publish/hide, delete), Messages (read/unread, delete) and Stats (views per day, top
+  pages, referrers). Times are shown in Almaty time.
+- `project.php`: create/edit with server-side validation, unique slug, `https://` or site-path URLs only, GitHub
+  link must start with `https://github.com/`.
+- `logout.php`. `public/setup/hash.php` (local only, never deployed) makes the password hash.
+
+## Database (`setup/schema.sql`, data in `setup/seed-projects.sql`)
 
 ```
-projects ──< claps          (1 row per project: total)
-projects ──< clap_log       (visitor_hash, project, day → count ≤ 10)
-messages                    (contact form)
-rate_limits                 (bucket, visitor_hash → window_start, hits)
-pageviews                   (day, path, ref_host → views)
-daily_visitors / daily_uniques
+projects        title/summary/role in en, ru, kk; tags, url, repo_url, image_url, sort_order, is_published
+messages        name, email, body, is_read, created_at
+rate_limits     (bucket, visitor_hash) → window_start, hits     buckets: contact, track, login
+pageviews       (day, path, ref_host) → views
+daily_visitors  (day, visitor_hash)        kept for 2 days at most
+daily_uniques   day → visitors
 ```
+
+No cookies and no IP addresses are stored. The visitor hash is `sha256(secret + Almaty date + IP + user agent)`,
+so it changes every day. `TIMESTAMP` columns are stored in UTC and shown in Almaty time through the session
+time zone.
 
 ## Request flow examples
 
-**Clap:** click → UI +1 instantly → after 600 ms of no clicks, `POST /api/claps.php {slug, count}` → same-origin check → rate limit → transaction: lock today's `clap_log` row, add `min(count, 10 - already)` → update `claps.total` → respond `{total, mine}` → UI corrects itself.
+**Language switch:** click KZ → `setLang('kk')` → fetch `kk.json` (cached after the first time) → replace all
+`[data-i18n]` texts → `langchange` → `projects.js` refetches `projects.php?lang=kk`, the terminal and the form use
+the new texts.
 
-**Language switch:** click KZ → `setLang('kk')` → fetch `kk.json` (cached after the first time) → replace all `[data-i18n]` texts → `langchange` event → `projects.js` refetches `projects.php?lang=kk`.
+**Contact message:** submit → `contact.js` validates → `POST /api/contact.php` (JSON) → same origin? honeypot
+empty? valid? under 3/hour? → `INSERT INTO messages` → optional email → 201 → translated "sent" text. The owner
+reads it in admin → Messages.
 
-**No API (Live Server):** `projects.php` fails or does not return JSON → `projects.js` loads `/data/sample-projects.<lang>.json` and shows the translated "Demo data" note.
+**Page view:** page load → `track.js` (not with DNT/GPC, not on localhost) → `sendBeacon('/api/track.php')` →
+bot filter → `pageviews` +1, `daily_visitors` / `daily_uniques` for new visitors → old hash rows deleted → 204.
+
+**No API (Live Server):** `projects.php` fails or returns no JSON → `projects.js` loads
+`/data/sample-projects.<lang>.json` and shows the translated "Demo data" note.
 
 ## Deployment
 
-See `.github/workflows/deploy.yml`. Two jobs: `check` (PHP lint, html-validate, JSON check, lychee link check, Lighthouse CI) → `deploy` (write `build-info.json`, stamp the service-worker cache name with the commit hash, FTP upload excluding `api/config.php` and `setup/`).
+`.github/workflows/deploy.yml`, on every push to `main`:
+
+1. **check:** `php -l` on every PHP file, html-validate, JSON syntax check, `?v=dev` cache-busting check, lychee
+   link check, Lighthouse CI.
+2. **deploy** (only if check passes): write `build-info.json` (version, commit, time), replace `?v=dev` with the
+   short commit hash in pages, admin and module imports, then FTP upload of `public/` to
+   `/alikhan-ryskulov.freedev.app/htdocs/`, excluding `api/config.php` and `setup/`.
+
+## Tests
+
+[test-plan.md](test-plan.md) (25 tests, traceability to AGENTS.md) and the scripts in [`tests/`](../tests/README.md).
+The code review and the owner's decisions are in [review-findings.md](review-findings.md).
+
+## Known issues
+
+Deferred review findings (see [review-findings.md](review-findings.md)): F-05 fast language clicks can end in the
+wrong language; F-06 contact messages over 10 KB of JSON get misleading errors; F-07 the hosting layer serves
+its own `Referrer-Policy`. Capture-the-flag mode (AGENTS.md interaction 15) was dropped on purpose.

@@ -52,9 +52,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
     }
     foreach (['url', 'repo_url', 'image_url'] as $u) {
-        if ($p[$u] !== '' && !preg_match('~^(https?://|/)~', $p[$u])) {
-            $errors[$u] = 'Must start with https:// (or / for a file on this site).';
+        if ($p[$u] !== '' && !is_safe_url($p[$u])) {
+            $errors[$u] = 'Must start with https:// (or a single / for a file on this site).';
         }
+    }
+    if ($p['repo_url'] !== '' && !isset($errors['repo_url']) && !str_starts_with($p['repo_url'], 'https://github.com/')) {
+        $errors['repo_url'] = 'GitHub link must start with https://github.com/.';
     }
     if (!$errors) {
         $st = $pdo->prepare('SELECT id FROM projects WHERE slug = ? AND id <> ?');
