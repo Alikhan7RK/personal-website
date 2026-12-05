@@ -176,10 +176,87 @@
         </div>
       </div>
     </div>
-    <!-- Filled by about.js (Prompt 3b): lanyard badge and skill tree. -->
+    <!-- Lanyard badge and skill tree: behaviour in about.js. Without JS both are still readable. -->
     <div class="container about-extras">
-      <div class="lanyard-slot" id="lanyard-badge"></div>
-      <div class="skill-tree-slot" id="skill-tree"></div>
+      <div class="lanyard" id="lanyard">
+        <div class="lanyard-rig" id="lanyard-rig">
+          <span class="lanyard-strap" aria-hidden="true"></span>
+          <span class="lanyard-clip" aria-hidden="true"></span>
+          <button type="button" class="badge" id="badge" aria-describedby="badge-hint">
+            <span class="badge-inner">
+              <span class="badge-face badge-front">
+                <span class="badge-strip"><span class="badge-logo">AR<span class="badge-dot">.</span></span><span data-i18n="about.badge_strip">Portfolio pass</span></span>
+                <img class="badge-photo" src="/img/avatar-hero.webp" width="697" height="900" loading="lazy"
+                     alt="Illustrated avatar of Alikhan" data-i18n-attr="alt:about.badge_photo_alt">
+                <span class="badge-name" data-i18n="about.badge_name">Alikhan Ryskulov</span>
+                <span class="badge-role" data-i18n="about.badge_role">Information Systems</span>
+                <span class="badge-uni" data-i18n="about.badge_uni">KBTU · 2024–2028</span>
+                <span class="badge-gh">github.com/Alikhan7RK</span>
+                <span class="badge-bars" aria-hidden="true"></span>
+              </span>
+              <span class="badge-face badge-back" aria-hidden="true">
+                <span class="badge-back-label" data-i18n="about.badge_back_site">If found, visit</span>
+                <span class="badge-url">alikhan-ryskulov<wbr>.freedev.app</span>
+                <span class="badge-back-label" data-i18n="about.badge_back_code">Code</span>
+                <span class="badge-url">github.com/<wbr>Alikhan7RK</span>
+                <span class="badge-note" data-i18n="about.badge_note">A personal badge, not an official KBTU document.</span>
+              </span>
+            </span>
+          </button>
+        </div>
+        <p class="lanyard-hint" id="badge-hint" data-i18n="about.badge_hint">Drag to swing · click or press Enter to flip</p>
+      </div>
+
+      <div class="skill-tree" id="skill-tree">
+        <h3 class="sub-title" data-i18n="about.tree_title">How my skills connect</h3>
+        <p class="tree-intro" data-i18n="about.tree_intro">Hover, focus or tap a skill and its path lights up. A project opens its card.</p>
+        <div class="tree" id="tree">
+          <svg class="tree-lines" id="tree-lines" aria-hidden="true" focusable="false"></svg>
+          <div class="tree-col">
+            <h4 class="tree-col-title" data-i18n="about.tree_basics">Basics</h4>
+            <ul class="tree-list">
+              <li><button type="button" class="tree-node" data-node="java" aria-pressed="false">Java</button></li>
+              <li><button type="button" class="tree-node" data-node="javascript" aria-pressed="false">JavaScript</button></li>
+              <li><button type="button" class="tree-node" data-node="typescript" aria-pressed="false">TypeScript</button></li>
+              <li><button type="button" class="tree-node" data-node="python" aria-pressed="false">Python</button></li>
+              <li><button type="button" class="tree-node" data-node="sql" aria-pressed="false">SQL</button></li>
+            </ul>
+          </div>
+          <div class="tree-col">
+            <h4 class="tree-col-title" data-i18n="about.tree_tools">Tools</h4>
+            <ul class="tree-list">
+              <li><button type="button" class="tree-node" data-node="git" aria-pressed="false">Git</button></li>
+              <li><button type="button" class="tree-node" data-node="linux" aria-pressed="false">Linux</button></li>
+              <li><button type="button" class="tree-node" data-node="cisco" aria-pressed="false" data-i18n="about.skill_cisco">Cisco networking</button></li>
+              <li><button type="button" class="tree-node" data-node="postgresql" aria-pressed="false">PostgreSQL</button></li>
+            </ul>
+          </div>
+          <div class="tree-col">
+            <h4 class="tree-col-title" data-i18n="about.tree_frameworks">Frameworks</h4>
+            <ul class="tree-list">
+              <li><button type="button" class="tree-node" data-node="angular" aria-pressed="false">Angular</button></li>
+              <li><button type="button" class="tree-node" data-node="drf" aria-pressed="false">Django REST Framework</button></li>
+              <li><button type="button" class="tree-node" data-node="pytorch" aria-pressed="false">PyTorch</button></li>
+              <li><button type="button" class="tree-node" data-node="yolo" aria-pressed="false">YOLO</button></li>
+            </ul>
+          </div>
+          <div class="tree-col">
+            <h4 class="tree-col-title" data-i18n="about.tree_projects">Projects</h4>
+            <ul class="tree-list">
+              <li><button type="button" class="tree-node tree-project" data-node="smartcampus" data-slug="smart-campus" aria-haspopup="dialog" data-i18n="about.tree_p_smartcampus">Smart Campus</button></li>
+              <li><button type="button" class="tree-node tree-project" data-node="cinetrack" data-slug="movie-tracker" aria-haspopup="dialog">CineTrack</button></li>
+              <li><button type="button" class="tree-node tree-project" data-node="nutriscan" data-slug="nutriscan" aria-haspopup="dialog">NutriScan</button></li>
+              <li><button type="button" class="tree-node tree-project" data-node="wildlife" data-slug="wildlife-detection" aria-haspopup="dialog" data-i18n="about.tree_p_wildlife">Wildlife detection</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tree-info" id="tree-info" aria-live="polite">
+          <p class="tree-info-kind" id="tree-kind"></p>
+          <p class="tree-info-title" id="tree-title"></p>
+          <p class="tree-info-desc" id="tree-desc"></p>
+          <p class="tree-info-path" id="tree-path"></p>
+        </div>
+      </div>
     </div>
   </section>
 

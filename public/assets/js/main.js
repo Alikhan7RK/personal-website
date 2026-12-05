@@ -13,6 +13,7 @@ import {
 } from './effects.js';
 import { initTerminal } from './terminal.js';
 import { initSound } from './sound.js';
+import { initAbout } from './about.js';
 
 document.documentElement.classList.add('js');   // CSS hides the mobile menu only when JS runs
 initMenu();
@@ -28,6 +29,7 @@ initStatus();
 initCopyToast();
 initTerminal();
 initProjects();
+initAbout();
 initContact();
 initBuildInfo();
 initAvatarLoader();

@@ -94,7 +94,7 @@ const REVEAL = [
   'main > section:not(.hero) .eyebrow',
   'main > section:not(.hero) .section-title',
   'main > section:not(.hero) .lead',
-  '.facts .fact', '.about-card', '.timeline-item', '.subject-card', '.edu-row .card',
+  '.facts .fact', '.about-card', '.lanyard', '.skill-tree', '.timeline-item', '.subject-card', '.edu-row .card',
   '.achievement', '.polaroids li', '.plans', '.terminal', '.avatar-stage',
   '.contact-links li', '.contact-form',
   '.arch', '.pipeline', '.info-card', '.how-list',

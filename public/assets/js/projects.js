@@ -120,6 +120,21 @@ function openModal(slug, from) {
   modal.querySelector('.modal-close').focus();
 }
 
+/**
+ * Scroll to a project's card and open its modal (used by the skill tree in #about).
+ * Closing the modal returns focus to that card. If the projects are not loaded, it only scrolls.
+ */
+export function openProject(slug) {
+  if (!grid || !modal) return;
+  const i = projects.findIndex((x) => x.slug === slug);
+  const btn = i >= 0 ? grid.querySelectorAll('.project-open')[i] : null;
+  const target = btn ? btn.closest('.project-card') : document.getElementById('projects');
+  if (!target) return;
+  const smooth = !reduceMotion.matches;
+  target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+  if (btn) setTimeout(() => { if (!modal.open) openModal(slug, btn); }, smooth ? 600 : 0);
+}
+
 function render() {
   grid.textContent = '';
   projects.forEach((p) => grid.append(card(p)));
