@@ -52,13 +52,13 @@ function notify_build(array $c, string $name, string $email, string $message, Da
     }
 
     $mail->Subject = 'New message from ' . mb_substr($name, 0, 60) . ' · portfolio';
-    $host = (string)($c['site_host'] ?? 'alikhan-ryskulov.wuaze.com');
+    $host = (string)($c['site_host'] ?? 'alikhan-ryskulov.freedev.app');
     $mail->Body =
         "Name:    {$name}\n" .
         "Email:   {$email}\n" .
         'Time:    ' . $when->format('Y-m-d H:i') . " (Asia/Almaty)\n\n" .
         $message . "\n\n" .
-        "-- \nRead it in the admin panel: https://{$host}/admin/?tab=messages\n";
+        "-- \nRead it in the admin panel: https://{$host}" . ADMIN_PATH . "/?tab=messages\n";
     return $mail;
 }
 

@@ -5,6 +5,9 @@
  */
 declare(strict_types=1);
 
+/** URL path of the private admin panel (folder public/manage-igmaolxq/). Never link to it from public pages. */
+const ADMIN_PATH = '/manage-igmaolxq';
+
 function config(): array
 {
     static $cfg = null;

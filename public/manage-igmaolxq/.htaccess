@@ -1,0 +1,5 @@
+# Private admin panel: never indexed, never cached (PHP pages also send these headers from _auth.php).
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Cache-Control "no-store"
+</IfModule>

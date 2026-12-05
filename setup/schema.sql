@@ -1,4 +1,4 @@
--- Database schema for alikhan-ryskulov.wuaze.com
+-- Database schema for alikhan-ryskulov.freedev.app
 -- Run once in phpMyAdmin (InfinityFree control panel → MySQL Databases → phpMyAdmin → Import / SQL).
 -- MySQL 5.7+ / MariaDB 10.3+. All tables use utf8mb4 so Kazakh and Russian text store correctly.
 

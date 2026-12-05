@@ -32,8 +32,8 @@ Small PHP endpoints that speak JSON. All share `_lib.php` (config, PDO, JSON res
 | `track.php` | POST | Page view + unique visitor counting, bot filter |
 | `me.json` | GET | Static profile data |
 
-### Admin (`public/admin/`)
-Server-rendered PHP pages. `_auth.php` handles the session cookie (`HttpOnly`, `SameSite=Strict`, path `/admin`), idle timeout, CSRF tokens and the page layout.
+### Admin (`public/manage-igmaolxq/`, URL `/manage-igmaolxq/`)
+Server-rendered PHP pages. `_auth.php` handles the session cookie (`HttpOnly`, `SameSite=Strict`, path = `ADMIN_PATH` from `api/_lib.php`), idle timeout, CSRF tokens and the page layout.
 - `login.php`: rate-limited, `password_verify`, `session_regenerate_id`
 - `index.php`: tabs for projects (publish/hide, delete), messages (read/unread, delete) and stats (30-day chart, top pages, referrers, claps)
 - `project.php`: create/edit with server-side validation and unique slug check

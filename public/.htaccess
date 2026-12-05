@@ -8,6 +8,8 @@ DirectoryIndex index.html index.php
 # Unknown URLs, also deep ones like /a/b/c, get the styled 404 page.
 # 404.html uses only root-relative links (/assets/..., /i18n/...), so it works at any depth.
 ErrorDocument 404 /404.html
+# Blocked files (403) get the same page, so the host never redirects to its own error site.
+ErrorDocument 403 /404.html
 
 # ---- Force HTTPS (not on localhost / XAMPP, which has no certificate) ----
 <IfModule mod_rewrite.c>

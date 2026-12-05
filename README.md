@@ -1,10 +1,15 @@
 # Alikhan Ryskulov · personal website
 
 Portfolio of Alikhan Ryskulov, Information Systems student at KBTU (Almaty).
-Live: https://alikhan-ryskulov.wuaze.com
+Live: https://alikhan-ryskulov.freedev.app
+
+> Domain note: the first domain (alikhan-ryskulov.wuaze.com) was flagged by Google Safe Browsing as
+> "deceptive pages". This is a false positive, most likely caused by a public `/admin` login form on a new
+> free subdomain; a review is pending. The site moved to this domain, and the admin panel now lives at an
+> unlinked path that is not listed in robots.txt and sends `noindex`.
 
 - Front end: plain HTML, CSS and JavaScript modules in `public/` (no build step), in Kazakh, Russian and English.
-- Back end: PHP 8 + MySQL on InfinityFree (`public/api/`, `public/admin/`).
+- Back end: PHP 8 + MySQL on InfinityFree (`public/api/`, private admin panel in `public/manage-igmaolxq/`).
 - Deploy: push to `main` → GitHub Actions uploads `public/` by FTP.
 
 ## Run locally

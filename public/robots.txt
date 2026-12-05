@@ -1,6 +1,5 @@
 User-agent: *
-Disallow: /admin/
 Disallow: /api/
 Disallow: /setup/
 
-Sitemap: https://alikhan-ryskulov.wuaze.com/sitemap.xml
+Sitemap: https://alikhan-ryskulov.freedev.app/sitemap.xml

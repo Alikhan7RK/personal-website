@@ -27,7 +27,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             break;
     }
     $tab = preg_replace('/[^a-z]/', '', (string)($_POST['tab'] ?? 'projects'));
-    header('Location: /admin/?tab=' . $tab);
+    header('Location: ' . ADMIN_PATH . '/?tab=' . $tab);
     exit;
 }
 
@@ -44,7 +44,7 @@ if ($tab === 'projects'):
 ?>
   <div class="head-row">
     <h1>Projects <span class="muted">(<?= count($projects) ?>)</span></h1>
-    <a class="btn" href="/admin/project.php">+ New project</a>
+    <a class="btn" href="<?= ADMIN_PATH ?>/project.php">+ New project</a>
   </div>
   <div class="table-wrap">
   <table>
@@ -63,7 +63,7 @@ if ($tab === 'projects'):
         </td>
         <td class="muted"><?= e(substr($p['updated_at'], 0, 16)) ?></td>
         <td class="actions">
-          <a href="/admin/project.php?id=<?= (int)$p['id'] ?>">Edit</a>
+          <a href="<?= ADMIN_PATH ?>/project.php?id=<?= (int)$p['id'] ?>">Edit</a>
           <form method="post" data-confirm="Delete “<?= e($p['title_en']) ?>” ? This cannot be undone."><?= csrf_field() ?><input type="hidden" name="tab" value="projects"><input type="hidden" name="action" value="project_delete"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="link danger">Delete</button></form>
         </td>
       </tr>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Create or edit a project. /admin/project.php (new) or /admin/project.php?id=3 (edit)
+ * Create or edit a project. project.php (new) or project.php?id=3 (edit)
  */
 declare(strict_types=1);
 require __DIR__ . '/_auth.php';
@@ -81,7 +81,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $pdo->prepare("INSERT INTO projects ($cols) VALUES ($ph)")->execute($values);
             flash('Created “' . $p['title_en'] . '”.');
         }
-        header('Location: /admin/?tab=projects');
+        header('Location: ' . ADMIN_PATH . '/?tab=projects');
         exit;
     }
 }
@@ -93,7 +93,7 @@ function field_error(array $errors, string $f): string
 
 admin_header($id ? 'Edit project' : 'New project', 'projects');
 ?>
-  <p><a href="/admin/?tab=projects">← All projects</a></p>
+  <p><a href="<?= ADMIN_PATH ?>/?tab=projects">← All projects</a></p>
   <h1><?= $id ? 'Edit: ' . e($p['title_en']) : 'New project' ?></h1>
   <?php if ($errors): ?><p class="error" role="alert">Please fix the highlighted fields.</p><?php endif; ?>
 
@@ -143,6 +143,6 @@ admin_header($id ? 'Edit project' : 'New project', 'projects');
 
     <label class="check"><input type="checkbox" name="is_published" value="1" <?= $p['is_published'] ? 'checked' : '' ?>> Published (visible on the site)</label>
 
-    <div class="buttons"><button type="submit" class="btn">Save</button><a href="/admin/?tab=projects">Cancel</a></div>
+    <div class="buttons"><button type="submit" class="btn">Save</button><a href="<?= ADMIN_PATH ?>/?tab=projects">Cancel</a></div>
   </form>
 <?php admin_footer();

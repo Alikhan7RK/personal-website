@@ -23,7 +23,7 @@ return [
     'setup_enabled' => false,
 
     // Your site's address, used to block requests coming from other websites.
-    'site_host' => 'alikhan-ryskulov.wuaze.com',
+    'site_host' => 'alikhan-ryskulov.freedev.app',
 
     // Email notification for each new contact message (Gmail SMTP via PHPMailer, STARTTLS on port 587).
     // smtp_pass is a Gmail APP PASSWORD (Google account → Security → 2-Step Verification → App passwords),
@@ -32,7 +32,7 @@ return [
     'smtp_port'      => 587,
     'smtp_user'      => '',   // the Gmail address that sends (also the From address)
     'smtp_pass'      => '',   // its 16-character app password
-    'mail_from_name' => 'alikhan-ryskulov.wuaze.com',
+    'mail_from_name' => 'alikhan-ryskulov.freedev.app',
     'notify_to'      => '',   // where notifications go
     'notify_enabled' => false,
 

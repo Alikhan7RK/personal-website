@@ -12,7 +12,7 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
 session_name('admin_sid');
 session_set_cookie_params([
     'lifetime' => 0,          // until the browser closes
-    'path'     => '/admin',
+    'path'     => ADMIN_PATH,
     'secure'   => $https,
     'httponly' => true,       // JavaScript can't read the session cookie
     'samesite' => 'Strict',   // not sent with requests from other sites
@@ -46,7 +46,7 @@ function is_logged_in(): bool
 function require_login(): void
 {
     if (!is_logged_in()) {
-        header('Location: /admin/login.php');
+        header('Location: ' . ADMIN_PATH . '/login.php');
         exit;
     }
 }
@@ -97,21 +97,22 @@ function admin_header(string $title, string $active = ''): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> · Admin</title>
-<link rel="stylesheet" href="/admin/admin.css">
-<script src="/admin/admin.js" defer></script>
+<link rel="stylesheet" href="<?= ADMIN_PATH ?>/admin.css">
+<script src="<?= ADMIN_PATH ?>/admin.js" defer></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/admin/">AR · admin</a>
+  <a class="brand" href="<?= ADMIN_PATH ?>/">AR · admin</a>
   <nav>
     <?php foreach ($tabs as $key => $label): ?>
-      <a href="/admin/?tab=<?= $key ?>" class="<?= $active === $key ? 'on' : '' ?>"><?= $label ?><?php if ($key === 'messages' && $unread): ?> <span class="badge"><?= $unread ?></span><?php endif; ?></a>
+      <a href="<?= ADMIN_PATH ?>/?tab=<?= $key ?>" class="<?= $active === $key ? 'on' : '' ?>"><?= $label ?><?php if ($key === 'messages' && $unread): ?> <span class="badge"><?= $unread ?></span><?php endif; ?></a>
     <?php endforeach; ?>
   </nav>
   <div class="right">
     <a href="/" target="_blank" rel="noopener">View site ↗</a>
-    <form method="post" action="/admin/logout.php"><?= csrf_field() ?><button class="link">Log out</button></form>
+    <form method="post" action="<?= ADMIN_PATH ?>/logout.php"><?= csrf_field() ?><button class="link">Log out</button></form>
   </div>
 </header>
 <main class="wrap">

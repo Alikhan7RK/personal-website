@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/_auth.php';
 
 if (is_logged_in()) {
-    header('Location: /admin/');
+    header('Location: ' . ADMIN_PATH . '/');
     exit;
 }
 
@@ -30,7 +30,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $_SESSION['admin'] = true;
             $_SESSION['last_seen'] = time();
             unset($_SESSION['csrf']);
-            header('Location: /admin/');
+            header('Location: ' . ADMIN_PATH . '/');
             exit;
         }
         login_failed();
@@ -46,12 +46,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin login</title>
-<link rel="stylesheet" href="/admin/admin.css">
+<title>Private admin panel</title>
+<link rel="stylesheet" href="<?= ADMIN_PATH ?>/admin.css">
 </head>
 <body class="admin-login">
 <main class="card">
-  <h1>Admin</h1>
+  <h1>Private admin panel</h1>
+  <p class="muted">Private admin panel of alikhan-ryskulov.freedev.app – site owner only.</p>
   <?php if ($error): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif; ?>
   <form method="post" autocomplete="on">
     <?= csrf_field() ?>

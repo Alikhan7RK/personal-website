@@ -1,7 +1,7 @@
 /**
  * #projects: cards in #project-grid and details in <dialog id="project-modal">.
  *
- * Data: /api/projects.php?lang=<lang> (managed in /admin). When the API is not reachable
+ * Data: /api/projects.php?lang=<lang> (managed in the private admin panel). When the API is not reachable
  * (Live Server has no PHP), /data/sample-projects.<lang>.json is used and #projects-note
  * ("Demo data") is shown.
  *

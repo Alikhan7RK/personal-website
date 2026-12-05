@@ -2,7 +2,7 @@
 
 ## Project
 Personal portfolio of Alikhan Ryskulov (KBTU Software Engineering, TSIS #01).
-Live URL: https://alikhan-ryskulov.wuaze.com (InfinityFree free plan: Apache + PHP 8 + MySQL, FTP only,
+Live URL: https://alikhan-ryskulov.freedev.app (InfinityFree free plan: Apache + PHP 8 + MySQL, FTP only,
 no Node/Python server, no SSH, no cron, no PHP mail()).
 Deadline: 6 December 2026, 23:59. Prefer simple, working code over clever code.
 
@@ -12,7 +12,7 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
   index.html            ONE scrolling page: #home #projects #about #education #life #playground #contact
   how-built.html        "How this site is built" page
   404.html              not-found page
-  .htaccess             HTTPS, security headers + strict CSP, caching, blocks api/config.php
+  .htaccess             HTTPS, security headers + strict CSP, caching, blocks api/config.php, 403+404 → 404.html
   robots.txt, sitemap.xml, icons/ (favicon, og-image.png)
   assets/css/site.css   all styles
   assets/js/            main.js (entry, loads modules below) + one module per feature
@@ -35,7 +35,8 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
   api/                  PHP JSON endpoints: _lib.php, _notify.php, projects.php, contact.php, track.php,
                         config.example.php; lib/phpmailer/ (PHPMailer 6.x + LICENSE, blocked from the web)
                         (config.php exists only on the server and locally; it is git-ignored)
-  admin/                PHP admin panel: login, projects CRUD, messages, stats
+  manage-igmaolxq/      private PHP admin panel (path = ADMIN_PATH in api/_lib.php): login, projects CRUD,
+                        messages, stats. noindex; never link to it from public pages or robots.txt
   setup/hash.php        one-time password-hash helper (never deployed by CI)
 setup/schema.sql, setup/seed-projects.sql   database tables + the 4 projects (seed is the only place projects are inserted)
 docs/                   design mockups (docs/design), ADRs (docs/adr), architecture notes, AI log
@@ -80,7 +81,7 @@ content.md              THE source of truth for every fact on the site
 Features extracted from docs/design/canvas/ (behaviour only; build them in our design, see its README):
 9.  Live status pill in the header: Almaty time (Asia/Almaty, updates every minute) + a playful status by
     hour and weekday, always worded as a guess ("probably at KBTU", "probably coding", "probably asleep").
-10. Lime text selection (::selection) and a small toast "Copied from alikhan-ryskulov.wuaze.com" on copy
+10. Lime text selection (::selection) and a small toast "Copied from alikhan-ryskulov.freedev.app" on copy
     (do not change what is copied).
 11. Terminal extras: 3 colour themes (command "theme"), focus the terminal from a ">_" header button and with
     the Konami code (↑↑↓↓←→←→BA); never steal keys while the visitor types in a field.
@@ -111,7 +112,7 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - Admin: password_hash/password_verify, session_regenerate_id on login, HttpOnly + SameSite=Strict cookie,
   CSRF token on every form, 30-minute idle timeout, 5 login attempts per 15 minutes.
 - Stats: no cookies, no IP stored; daily-salted SHA-256 visitor hash deleted after 2 days; skip DNT/GPC.
-- Contact messages are stored in MySQL FIRST and read in /admin. Optional email notification (PHP mail() is
+- Contact messages are stored in MySQL FIRST and read in the admin panel. Optional email notification (PHP mail() is
   blocked on the free plan): Gmail SMTP via PHPMailer, only when notify_enabled is true in config.php; a failed
   send is only written to the PHP error log (no secrets) and the visitor still sees success.
 - Secrets live only in public/api/config.php (git-ignored, blocked by .htaccess, never uploaded by CI).
@@ -136,7 +137,7 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
   copy public/api/config.example.php → config.php, then: php -S localhost:8000 -t public
 - Checks: npx html-validate "public/**/*.html"; php -l on every .php; Lighthouse in Chrome DevTools.
   `npm run check:php` lints every .php in public/ and works in PowerShell, cmd and Git Bash (needs php on PATH).
-- Deploy: push to main → GitHub Actions (check job, then FTP upload of public/ to /htdocs/).
+- Deploy: push to main → GitHub Actions (check job, then FTP upload of public/ to /alikhan-ryskulov.freedev.app/htdocs/).
 
 ## Conventions
 - Lowercase-with-dashes file names. JSON keys section.item (hero.title, terminal.help).
@@ -151,10 +152,10 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - AC-04 Education shows KBTU, IS 2024-2028, Lyceum No. 8 Talgar, grouped subjects, no grades.
 - AC-05/06 Project cards show title, description, role, tech; the modal has a working GitHub link.
 - AC-07 No horizontal scroll at 360px; the mobile menu works (aria-expanded).
-- AC-08/09 Invalid contact input shows translated errors; a valid message is saved and visible in /admin.
+- AC-08/09 Invalid contact input shows translated errors; a valid message is saved and visible in the admin panel.
 - AC-10/11 Full keyboard navigation with visible focus (modal, terminal, admin); meaningful alt text.
 - AC-12 With prefers-reduced-motion, no animation, tilt, cursor or 3D motion runs.
-- AC-13 /admin requires login; wrong password 5 times locks login for 15 minutes; forms reject missing CSRF tokens.
-- AC-14 A visit is counted in /admin → Stats without any cookie set by our own code.
+- AC-13 The admin panel requires login; wrong password 5 times locks login for 15 minutes; forms reject missing CSRF tokens.
+- AC-14 A visit is counted in admin → Stats without any cookie set by our own code.
 - AC-15 The lanyard badge, skill tree and CTF panel work with keyboard only and on a phone.
 - AC-16 Each of the 5 CTF flags can be found and is accepted; a wrong flag shows a translated message.

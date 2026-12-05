@@ -7,5 +7,5 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $_SESSION = [];
     session_destroy();
 }
-header('Location: /admin/login.php');
+header('Location: ' . ADMIN_PATH . '/login.php');
 exit;

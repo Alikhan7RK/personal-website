@@ -35,12 +35,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Create admin password hash</title>
-<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/manage-igmaolxq/admin.css">
 </head>
 <body class="admin-login">
 <main class="card">
   <h1>Admin password hash</h1>
-  <p class="muted">Type the password you want for /admin. Nothing is saved: copy the result into <code>api/config.php</code> as <code>admin_password_hash</code>.</p>
+  <p class="muted">Type the password you want for the admin panel. Nothing is saved: copy the result into <code>api/config.php</code> as <code>admin_password_hash</code>.</p>
   <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
   <form method="post" autocomplete="off">
     <label for="pw">New password (12+ characters)</label>

@@ -222,7 +222,7 @@
     "home": "Back to the main page"
   },
   "toast": {
-    "copied": "Copied from alikhan-ryskulov.wuaze.com"
+    "copied": "Copied from alikhan-ryskulov.freedev.app"
   },
   "notfound": {
     "title": "Page not found.",
@@ -255,7 +255,7 @@
     "node_3d_text": "three.js (MIT licence, stored on this site). It loads only when the Playground scrolls into view, WebGL works and reduced motion is off. Otherwise you see a picture.",
     "node_mail_title": "Email notification",
     "node_mail_text": "PHPMailer sends me a short email through Gmail SMTP when a new message arrives. PHP mail() is blocked on the free hosting plan.",
-    "node_admin_title": "Admin panel · /admin",
+    "node_admin_title": "Admin panel · private",
     "node_admin_text": "PHP pages behind a login. I edit projects, read messages and look at the stats here.",
     "arch_caption": "The browser calls the PHP API with JSON; the API reads and writes MySQL with prepared statements; the admin panel uses the same database; a new contact message also sends me an email.",
     "deploy_eyebrow": "Deploy",
@@ -290,7 +290,7 @@
     "priv_stats_t": "Visit counter",
     "priv_stats": "Each page view sends one small request. The server keeps the date, the page and the referring site. To count unique visitors it makes a SHA-256 hash with a salt that changes every day, and deletes these hashes after 2 days. IP addresses are never stored, and nothing is counted if your browser sends Do Not Track or Global Privacy Control.",
     "priv_msg_t": "Contact messages",
-    "priv_msg": "Messages are saved in MySQL first, and I read them in /admin. The email is only a heads-up: if sending fails, the message is still saved.",
+    "priv_msg": "Messages are saved in MySQL first, and I read them in my private admin panel. The email is only a heads-up: if sending fails, the message is still saved.",
     "priv_cookie": "This website's own code sets no cookies; the free hosting provider may set one technical security cookie to block bots.",
     "ai_eyebrow": "AI",
     "ai_title": "How AI was used.",

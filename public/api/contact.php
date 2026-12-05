@@ -5,7 +5,7 @@
  * - validates every field on the server (never trust the browser)
  * - "website" is a hidden honeypot field: real people leave it empty, spam bots fill it in
  * - max 3 messages per visitor per hour
- * - saves to MySQL FIRST; you read messages in /admin
+ * - saves to MySQL FIRST; you read messages in the admin panel
  * - then, only if notify_enabled is true in config.php, emails a short notification via SMTP (_notify.php);
  *   a failed email is only logged: the message is already saved and the visitor still sees success
  */
