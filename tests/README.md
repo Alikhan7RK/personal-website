@@ -8,6 +8,7 @@ Nothing here is deployed (CI uploads only `public/`), and the site does not use 
 | `e2e.mjs` | T01–T09, T11, T14–T19 | Headless Chrome (`puppeteer-core`) on the local server: navigation, KZ/RU/EN, 360px, keyboard + modal, alt text, contact form, privacy, 3D avatar, badge + skill tree, reduced motion, admin lockout + CSRF, stats |
 | `link-check.mjs` | T12 | Every link in the 3 HTML pages, the sitemap and the sample projects |
 | `live-check.mjs` | T13, T20 | Headless Chrome on the live site: HTTPS, headers, deployed asset versions, `build-info.json` |
+| `hero-outline.mjs` | — | Outlined surname in the hero at 360px in KK/RU/EN (fill = hero background, 4px stroke, `paint-order: stroke fill`); screenshots in `tests/screenshots/` (`OLD=1` renders the old CSS for comparison) |
 | `review-fixes.php` | T25 | Review fixes F-01, F-04, F-08, F-09, F-10 (local database + local server) |
 
 ## Setup (once)
@@ -34,6 +35,7 @@ node tests/e2e.mjs                 # or only some tests:  $env:ONLY = "T01,T18";
 
 # 4. links (T12), live site (T13, T20) and review fixes (T25)
 node tests/link-check.mjs
+node tests/hero-outline.mjs
 node tests/live-check.mjs
 C:\xampp\php\php.exe tests/review-fixes.php
 ```

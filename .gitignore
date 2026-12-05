@@ -10,3 +10,4 @@ Thumbs.db
 
 # test output
 tests/results.json
+tests/screenshots/
