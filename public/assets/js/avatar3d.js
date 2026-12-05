@@ -18,7 +18,7 @@ import {
   MeshToonMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, DataTexture, RedFormat,
   NearestFilter, CanvasTexture, SRGBColorSpace, Color, Vector3, Quaternion, BufferAttribute, MathUtils,
 } from './vendor/three.module.min.js';
-import { t, onLangChange } from './i18n.js';
+import { t, onLangChange } from './i18n.js?v=dev';
 
 // ---------- colours (from docs/design/avatar-3d-*.png) ----------
 const C = {

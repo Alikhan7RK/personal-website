@@ -6,7 +6,7 @@
  *   <img data-i18n-attr="alt:hero.avatar_alt">
  *   <button data-lang="ru">RU</button>               → language switcher
  * In JS:
- *   import { t, getLang, onLangChange } from './i18n.js';
+ *   import { t, getLang, onLangChange } from './i18n.js?v=dev';
  *   t('projects.github')                             → "View on GitHub"
  *   t('some.key', { name: 'A' })                     → "{name}" placeholders are filled in
  *

@@ -100,3 +100,85 @@ At 360px the tree is a list.
 - `public/assets/css/site.css`: badge, strap, flip, tree, lines, phone list, reduced motion, `#about` clip
 - `public/i18n/en.json`, `ru.json`, `kk.json`: 41 new `about.*` keys in each
 - `docs/ai-log/03b-badge-skilltree.md` (new): this log
+
+---
+
+# Part 2 · Cache busting for CSS and JS
+
+- **Date and time:** 2026-12-06, 01:16 (Asia/Almaty, UTC+5)
+- **Tool:** Claude Code (VS Code extension)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+- **Mode:** Auto
+- **Code commit:** `fix: cache busting for css and js`
+
+## Prompt
+
+```
+Live bug: after deploying 3b, the badge and skill tree show unstyled on
+https://alikhan-ryskulov.freedev.app (grey boxes, bullet list, badge front+back text on one line),
+because browsers keep the old cached site.css/JS (long cache in .htaccess) with the new HTML.
+Fix cache busting properly: add a version query (?v=<short commit or version>) to every CSS and JS
+URL in all HTML pages and ES module imports, and update it automatically in the deploy workflow
+(e.g. replace a placeholder with the commit SHA during the build step), OR switch css/js to a short
+cache with revalidation. Keep long cache only for images and the three.js vendor file.
+Then confirm in headless Chrome with a warm cache that new styles load after a deploy.
+If it is NOT a cache problem, find the real CSS bug for #about and fix it.
+Do NOT open public/api/config.php. Add a note to docs/ai-log/03b-badge-skilltree.md as "Part 2",
+commit "fix: cache busting for css and js" and push.
+```
+
+## Response
+
+**Diagnosis: it really was a cache problem, not a CSS bug.**
+- The live `site.css` is byte-for-byte the same as the new one in git (23 badge rules, last modified
+  right after the push). The server was fine.
+- HTML is sent with `no-cache`, but `.htaccess` gave CSS and JS a 7-day cache. A returning visitor got the
+  new HTML together with last week's `site.css` (no badge or tree rules) and last week's `main.js` (which
+  does not load `about.js`). The result was bullet lists, unstyled buttons and the badge's front and back
+  text in one line.
+- (curl could not read the live HTML or JS, because InfinityFree answers bots with its `aes.js` cookie
+  check. That is the host's anti-bot page, not part of this bug.)
+
+**Fix: both options together.**
+1. **Version in every URL.** Every CSS/JS URL of our own now ends in `?v=dev`: the 3 HTML pages, the
+   admin panel's `admin.css`/`admin.js`, and every ES module import (`from './i18n.js?v=dev'`, also the
+   dynamic `import('./avatar3d.js?v=dev')`). All imports of a module use the same suffix, so no module is
+   ever loaded twice. The deploy job has a new step, "Stamp asset versions", which replaces `?v=dev` with
+   `?v=<7-character commit>` before the FTP upload. Every deploy is therefore a new URL that no browser
+   has cached yet. This also fixes visitors who still hold the old 7-day copies of the unversioned URLs.
+2. **No-cache with revalidation for CSS/JS.** `.htaccess` now sends `Cache-Control: no-cache` for
+   `.css`/`.js`. The browser keeps its copy but asks first, and an unchanged file costs a 304.
+   Images keep 30 days. The three.js files keep a 30-day cache through a new
+   `public/assets/js/vendor/.htaccess` and are not versioned (three.js imports its own core file by name).
+3. **Guard.** A CI step, "Check cache-busting placeholders", fails the build if any `href`/`src` ends in
+   `.css"`/`.js"` or if a module import has no `?v=`. AGENTS.md has the rule as well.
+   Locally (Live Server) `?v=dev` simply stays as it is.
+
+**Warm-cache check in headless Chrome.** I used one browser profile (so the cache stayed warm) and a local
+server that copies the old and the new Apache cache headers, ETag/304 included. I "deployed" four versions
+one after another and opened the page normally each time (no hard reload):
+
+| Deploy | What the server log shows | Result |
+|---|---|---|
+| 1. Site before 3b, old headers | `site.css`, `main.js` 200 | baseline, no badge markup yet |
+| 2. 3b as deployed, old headers | **no request** for `site.css`/`main.js` (served from cache) | **bug reproduced:** `list-style: disc`, badge faces `position: static`, badge 1136px wide, tree panel empty |
+| 3. This fix, stamped `v=aaaaaaa` | `site.css?v=aaaaaaa`, `main.js?v=…`, `about.js?v=…` 200 | PASS: lists unstyled, faces absolute, badge 220px, tree panel filled |
+| 4. Next deploy `v=bbbbbbb` + a test CSS rule | all three 200 with the new version | PASS: the new rule is applied |
+| 5. Same deploy opened again | all three **304** | PASS: cheap revalidation, no full download |
+
+0 JS errors. I also re-ran the 68 badge/skill-tree checks from Part 1 on the versioned code: all pass,
+with 0 console/CSP errors. html-validate passes, and the workflow YAML parses.
+
+**After this deploy:** visitors whose browser still holds the old unversioned files are fixed at once,
+because the new HTML points to `?v=<commit>` URLs. Nobody needs to clear their cache.
+
+## Files changed (Part 2)
+
+- `public/index.html`, `public/how-built.html`, `public/404.html`: `site.css?v=dev`, `main.js?v=dev`
+- `public/assets/js/*.js` (all 10 own modules): `?v=dev` on every local import
+- `public/manage-igmaolxq/login.php`, `_auth.php`, `public/setup/hash.php`: `admin.css?v=dev`, `admin.js?v=dev`
+- `public/.htaccess`: CSS/JS `no-cache` (was 7 days), with a comment explaining why
+- `public/assets/js/vendor/.htaccess` (new): 30-day cache for three.js only
+- `.github/workflows/deploy.yml`: the "Check cache-busting placeholders" CI step and the "Stamp asset versions" deploy step
+- `AGENTS.md`: cache-busting rule
+- `docs/ai-log/03b-badge-skilltree.md`: this Part 2

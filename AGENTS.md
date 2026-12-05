@@ -127,6 +127,10 @@ Features extracted from docs/design/canvas/ (behaviour only; build them in our d
 - CSP in .htaccess stays strict ('self' only): no inline scripts, no inline style="" attributes,
   no onclick= attributes. Put everything in files.
 - Images: WebP with width/height, loading="lazy" below the fold.
+- Cache busting: every own CSS/JS URL ends in `?v=dev` (HTML/PHP links AND module imports, e.g.
+  `from './i18n.js?v=dev'`, always the same suffix so a module is never loaded twice). The deploy job
+  stamps the commit into it; CI fails on an unversioned URL. CSS/JS are served no-cache (revalidate);
+  only images and assets/js/vendor/ (three.js, unversioned) keep a long cache.
 - UTF-8 everywhere; Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і) must display correctly.
 
 ## Commands

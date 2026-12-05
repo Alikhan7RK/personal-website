@@ -6,7 +6,7 @@
  * - The button keeps one accessible name ("Sound") with aria-pressed; the visible text says on/off.
  * - Clicks play on buttons and .btn links; the terminal plays its own "enter" sound.
  */
-import { t, onLangChange } from './i18n.js';
+import { t, onLangChange } from './i18n.js?v=dev';
 
 const KEY = 'sound';
 let enabled = false;

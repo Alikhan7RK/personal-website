@@ -35,7 +35,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Create admin password hash</title>
-<link rel="stylesheet" href="/manage-igmaolxq/admin.css">
+<link rel="stylesheet" href="/manage-igmaolxq/admin.css?v=dev">
 </head>
 <body class="admin-login">
 <main class="card">

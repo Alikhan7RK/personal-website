@@ -11,9 +11,9 @@
  * Extras: the ">_" header button and the Konami code (↑↑↓↓←→←→BA) scroll to the terminal
  * and focus its input. Keys are never taken while the visitor types in a field.
  */
-import { t, setLang, LANGS, onLangChange } from './i18n.js';
-import { getProjects } from './projects.js';
-import { playSound } from './sound.js';
+import { t, setLang, LANGS, onLangChange } from './i18n.js?v=dev';
+import { getProjects } from './projects.js?v=dev';
+import { playSound } from './sound.js?v=dev';
 
 const THEMES = ['lime', 'amber', 'cyan'];
 const MAX_ENTRIES = 80;

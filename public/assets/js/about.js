@@ -9,8 +9,8 @@
  *
  * Only textContent and CSSOM (el.style) are used, so the strict CSP stays intact.
  */
-import { t, onLangChange } from './i18n.js';
-import { openProject } from './projects.js';
+import { t, onLangChange } from './i18n.js?v=dev';
+import { openProject } from './projects.js?v=dev';
 
 const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reduceQuery.matches;

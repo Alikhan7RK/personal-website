@@ -5,7 +5,7 @@
  * Expected HTML: <form id="contact-form"> with inputs name, email, message, a hidden
  * honeypot input name="website", a submit button and <p class="form-status">.
  */
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=dev';
 
 const RULES = {
   name: (v) => (v.length >= 2 && v.length <= 80 ? null : 'name_length'),

@@ -7,7 +7,7 @@
  *
  * All project data goes into the DOM with createElement/textContent, never innerHTML.
  */
-import { t, getLang, onLangChange } from './i18n.js';
+import { t, getLang, onLangChange } from './i18n.js?v=dev';
 
 const grid = document.getElementById('project-grid');
 const modal = document.getElementById('project-modal');

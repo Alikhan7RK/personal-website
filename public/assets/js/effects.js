@@ -11,7 +11,7 @@
  * initCopyToast small "Copied from …" note on copy (the copied text is not changed)
  * initSnow      December snow on a canvas behind the hero content
  */
-import { t, onLangChange } from './i18n.js';
+import { t, onLangChange } from './i18n.js?v=dev';
 
 const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reduceQuery.matches;

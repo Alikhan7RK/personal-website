@@ -3,17 +3,17 @@
  *   <script type="module" src="/assets/js/main.js"></script>
  * Each feature checks whether its HTML exists on the page, so one script works everywhere.
  */
-import { initI18n } from './i18n.js';
-import { initProjects } from './projects.js';
-import { initContact } from './contact.js';
-import { initTracking } from './track.js';
-import { initBuildInfo } from './build-info.js';
+import { initI18n } from './i18n.js?v=dev';
+import { initProjects } from './projects.js?v=dev';
+import { initContact } from './contact.js?v=dev';
+import { initTracking } from './track.js?v=dev';
+import { initBuildInfo } from './build-info.js?v=dev';
 import {
   initMenu, initNavState, initReveal, initHeroTilt, initStatus, initCopyToast, initSnow,
-} from './effects.js';
-import { initTerminal } from './terminal.js';
-import { initSound } from './sound.js';
-import { initAbout } from './about.js';
+} from './effects.js?v=dev';
+import { initTerminal } from './terminal.js?v=dev';
+import { initSound } from './sound.js?v=dev';
+import { initAbout } from './about.js?v=dev';
 
 document.documentElement.classList.add('js');   // CSS hides the mobile menu only when JS runs
 initMenu();
@@ -63,7 +63,7 @@ function initAvatarLoader() {
     io.disconnect();
     if (!hasWebGL()) { stage.dataset.avatar = 'off'; return; }
     try {
-      const { initAvatar } = await import('./avatar3d.js');
+      const { initAvatar } = await import('./avatar3d.js?v=dev');
       initAvatar(stage);
     } catch (e) {
       stage.dataset.avatar = 'off';

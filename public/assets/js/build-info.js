@@ -4,7 +4,7 @@
  *
  * Expected HTML: <span class="build-info" data-build-info></span>
  */
-import { t, getLang, onLangChange } from './i18n.js';
+import { t, getLang, onLangChange } from './i18n.js?v=dev';
 
 let info = null;
 

@@ -1,0 +1,11 @@
+# three.js never changes between deploys (a new version would be a deliberate update),
+# so it keeps a long cache, unlike the site's own css/js (see the root .htaccess).
+<IfModule mod_expires.c>
+  ExpiresByType application/javascript "access plus 30 days"
+  ExpiresByType text/javascript "access plus 30 days"
+</IfModule>
+<FilesMatch "\.js$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=2592000"
+  </IfModule>
+</FilesMatch>

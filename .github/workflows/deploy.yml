@@ -45,6 +45,17 @@ jobs:
             node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"
           done
 
+      - name: Check cache-busting placeholders
+        # Every CSS/JS URL of our own must end in ?v=dev (the deploy job stamps the commit into it).
+        # A URL without it could be served from an old browser cache next to new HTML.
+        run: |
+          set -e
+          bad=0
+          if grep -rnE '(href|src)="[^"]*\.(css|js)"' public --include=*.html --include=*.php; then bad=1; fi
+          if grep -nE "(from |import\()'\./[a-z0-9-]+\.js'" public/assets/js/*.js; then bad=1; fi
+          if [ "$bad" = 1 ]; then echo "::error::Add ?v=dev to the CSS/JS URLs listed above"; exit 1; fi
+          echo "all CSS/JS URLs are versioned"
+
       - name: Check links (no broken internal links)
         uses: lycheeverse/lychee-action@v2
         with:
@@ -80,6 +91,19 @@ jobs:
           }
           EOF
           cat public/build-info.json
+
+      - name: Stamp asset versions (cache busting)
+        # ?v=dev → ?v=<short commit> in the pages, the admin panel and the ES module imports, so after a
+        # deploy every browser loads the new CSS/JS instead of an old cached copy. vendor/ is not touched.
+        run: |
+          set -e
+          V="${GITHUB_SHA::7}"
+          files=$(grep -rl --include=*.html --include=*.php --include=*.js '?v=dev' public | grep -v '/vendor/' || true)
+          [ -n "$files" ] || { echo "::error::no ?v=dev placeholders found"; exit 1; }
+          echo "$files" | xargs sed -i "s/?v=dev/?v=${V}/g"
+          echo "$files"
+          if grep -rn --include=*.html --include=*.php --include=*.js '?v=dev' public; then exit 1; fi
+          echo "stamped v=${V}"
 
       - name: Upload over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
