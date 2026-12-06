@@ -15,6 +15,7 @@
  * one random pose plays once (never with reduced motion), in 2D or 3D.
  */
 import { t, onLangChange } from './i18n.js?v=dev';
+import { DOMBRA_MS } from './sound.js?v=dev';
 
 // Natural sizes of the pictures (all 520 px tall), so width/height always match the file.
 const POSES = {
@@ -22,6 +23,7 @@ const POSES = {
 };
 const ACTIONS = ['wave', 'jump', 'dance', 'dombyra', 'football'];
 const HOLD_MS = 2500;
+const holdFor = (name) => (name === 'dombyra' ? DOMBRA_MS : HOLD_MS);   // dombyra = the length of the recording
 const IDLE_MS = 8000;
 const src = (name) => `/img/poses/pose-${name}.webp?v=dev`;
 
@@ -53,7 +55,7 @@ function act(name, source) {
     show('idle');
   } else {
     show(name);
-    timer = setTimeout(() => show('idle'), HOLD_MS);
+    timer = setTimeout(() => show('idle'), holdFor(name));
   }
   // Only a click/tap on the avatar is announced: terminal commands are read out by the terminal's log,
   // and an idle pose is decoration.
@@ -167,6 +169,18 @@ export function initPoseAvatar() {
     document.dispatchEvent(new CustomEvent('avatar:action', { detail: { name: 'wave', source: 'pointer' } }));
   });
   document.addEventListener('avatar:action', (e) => { if (mode !== '3d') act(e.detail.name, e.detail.source); });
+  // The recording started (late on first use): the dombyra pose now ends when the sound ends ("ended");
+  // the timer is only a fallback in case "ended" never comes.
+  document.addEventListener('dombra:playing', (e) => {
+    if (mode === '3d' || pose !== 'dombyra') return;
+    clearTimeout(timer);
+    timer = setTimeout(() => show('idle'), e.detail.left + 500);
+  });
+  document.addEventListener('dombra:ended', () => {
+    if (mode === '3d' || pose !== 'dombyra') return;
+    clearTimeout(timer);
+    show('idle');
+  });
 
   toggle.addEventListener('click', () => {
     if (mode === '3d') stop3d();

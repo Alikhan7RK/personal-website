@@ -7,7 +7,7 @@
  * - Clicks play on buttons and .btn links; the terminal plays its own "enter" sound.
  *
  * Dombyra: the "dombyra" command (terminal or pose button) plays a real recording, /audio/dombra.mp3
- * (6 s excerpt of "Moon and stars" by Rustem4397, Wikimedia Commons, CC BY-SA 4.0; see README "Credits").
+ * (2.5 s excerpt of "Moon and stars" by Rustem4397, Wikimedia Commons, CC BY-SA 4.0; see README "Credits").
  * It is always started by a click or Enter, so it may play even with the toggle off (the terminal says so).
  * The file is fetched only on first use, plays at volume 0.6, and stops when another pose or "reset"
  * runs. The idle random pose never starts it.
@@ -59,6 +59,8 @@ export function playSound(kind = 'click') {
 
 // ---------- real dombyra recording ----------
 const DOMBRA_SRC = '/audio/dombra.mp3?v=dev';
+/** Length of /audio/dombra.mp3 in ms. The dombyra pose (2D and 3D) lasts exactly this long, so both end together. */
+export const DOMBRA_MS = 2500;
 let dombra = null;
 
 /** Play the recording from the start. Call only from a click/Enter handler (a user gesture). */
@@ -66,6 +68,13 @@ export function playDombra() {
   if (!dombra) {
     dombra = new Audio(DOMBRA_SRC);   // created here, so the file is downloaded only on first use
     dombra.volume = 0.6;
+    // The first play starts late (download), and a stall can pause it: each time sound really starts,
+    // tell the avatars how much is left, and when it ends, so the dombyra pose ends together with the sound.
+    dombra.addEventListener('playing', () => {
+      const left = Math.max(0, DOMBRA_MS - dombra.currentTime * 1000);
+      document.dispatchEvent(new CustomEvent('dombra:playing', { detail: { left } }));
+    });
+    dombra.addEventListener('ended', () => document.dispatchEvent(new CustomEvent('dombra:ended')));
   }
   dombra.currentTime = 0;
   const p = dombra.play();

@@ -231,7 +231,7 @@
     "theme_usage": "Usage: theme lime | amber | cyan",
     "dombyra_1": "♪ ♫ The dombyra is the Kazakh traditional string instrument.",
     "dombyra_2": "I play it in my free time.",
-    "dombyra_sound": "🔊 A real dombyra recording plays for about 6 s, even with the sound toggle off. reset or another pose stops it.",
+    "dombyra_sound": "🔊 A real dombyra recording plays for about 2.5 s, even with the sound toggle off. reset or another pose stops it.",
     "marathon_1": "Almaty Marathon 2026: half marathon, 21.1 km.",
     "marathon_2": "Finished! Chip time 2:25:48.",
     "unknown": "Command not found: {cmd}. Type help to see the commands.",
@@ -365,7 +365,7 @@
     "adr_4": "Three languages with JSON translation files",
     "adr_link": "Read the ADRs on GitHub ↗",
     "credits_title": "Credits",
-    "credit_dombra": "Dombyra sound in the Playground: a 6-second excerpt (mono, normalized, with fades) of the video",
+    "credit_dombra": "Dombyra sound in the Playground: a 2.5-second excerpt (mono, normalized, with fades) of the video",
     "credit_dombra_by": "by Rustem4397, Wikimedia Commons (Wiki Loves Folklore 2023, Kazakhstan), licence",
     "credit_dombra_sa": "The excerpt is shared under the same licence."
   }

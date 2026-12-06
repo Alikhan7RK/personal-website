@@ -19,6 +19,7 @@ import {
   NearestFilter, CanvasTexture, SRGBColorSpace, Color, Vector3, Quaternion, BufferAttribute, MathUtils,
 } from './vendor/three.module.min.js';
 import { t } from './i18n.js?v=dev';
+import { DOMBRA_MS } from './sound.js?v=dev';
 
 // ---------- colours (from docs/design/avatar-3d-*.png) ----------
 const C = {
@@ -28,7 +29,8 @@ const C = {
 };
 
 const ACTIONS = {
-  wave: 2.2, jump: 1.25, dance: 3.4, dombyra: 3.6, football: 2.6,
+  // seconds; dombyra lasts exactly as long as /audio/dombra.mp3 (sound.js), so pose and sound end together
+  wave: 2.2, jump: 1.25, dance: 3.4, dombyra: DOMBRA_MS / 1000, football: 2.6,
 };
 
 // Small seeded random, so the "messy" hair looks the same on every visit.
@@ -554,8 +556,15 @@ export function initAvatar(stage, onFail) {
   };
   window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && visible) aim(e); }, { passive: true, signal });
   window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && visible) aim(e); }, { passive: true, signal });
-  canvas.addEventListener('click', () => play('wave', 'pointer'), { signal });
+  // Sent as an event like the terminal's, so sound.js hears it too (another pose stops the dombyra sound).
+  canvas.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('avatar:action', { detail: { name: 'wave', source: 'pointer' } }));
+  }, { signal });
   document.addEventListener('avatar:action', (e) => play(e.detail.name, e.detail.source), { signal });
+  // The recording started (late on first use): move the dombyra action so it ends when the sound ends.
+  document.addEventListener('dombra:playing', (e) => {
+    if (action && action.name === 'dombyra') action.start = clock + e.detail.left / 1000 - action.duration;
+  }, { signal });
 
   // ----- run only while #playground is on screen and the tab is visible -----
   const visibleObserver = new IntersectionObserver(([e]) => {

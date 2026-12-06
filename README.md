@@ -102,8 +102,8 @@ once by hand to the server.
     `public/api/lib/phpmailer/LICENSE`. Unmodified; loaded with `require_once` (no Composer).
   - Source: https://github.com/PHPMailer/PHPMailer/tree/v6.12.0. `/api/lib/` is blocked from the web in `.htaccess`.
 - **puppeteer-core** (Apache-2.0), only for the tests in `tests/` (dev dependency, never deployed).
-- **Dombyra sound** (`public/audio/dombra.mp3`, Playground `dombyra` command and pose button): a 6-second excerpt
-  (1:37.5–1:43.5, mono, high-pass 70 Hz, loudness-normalized, 0.12 s fade in / 0.9 s fade out, MP3 96 kbps) of
+- **Dombyra sound** (`public/audio/dombra.mp3`, Playground `dombyra` command and pose button): a 2.5-second excerpt
+  (1:37.6–1:40.1, mono, high-pass 70 Hz, loudness-normalized, 0.05 s fade in / 0.4 s fade out, MP3 96 kbps) of
   the video **"Moon and stars"** by **Rustem4397** (own work, Wiki Loves Folklore 2023, Kazakhstan),
   licence **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/).
   - Source: https://commons.wikimedia.org/wiki/File:Moon_and_stars.webm

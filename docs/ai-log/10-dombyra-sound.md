@@ -109,3 +109,70 @@ The CSP stays `'self'` only. `media-src 'self'` is now written out explicitly (i
 - `public/.htaccess`
 - `README.md` (Credits and licences), `AGENTS.md` (layout)
 - `docs/ai-log/10-dombyra-sound.md` (this file)
+
+---
+
+# Part 2 · Shorter clip, pose and sound end together
+
+- **Date and time:** 2026-12-06, 15:10 (Asia/Almaty, UTC+5)
+- **Tool / model / mode:** Claude Code (VS Code extension), Claude Opus 5.5 (`claude-opus-5-5`), Auto
+- **Commit:** `fix: shorter dombra clip`
+
+## Prompt
+
+```
+The dombra clip is too long. Re-cut public/audio/dombra.mp3 from the same source to about 2.5 s:
+pick the best continuous strumming part, short fade-in, 0.4 s fade-out, same quality settings.
+Make the dombyra pose last exactly as long as the clip, so the sound and the pose end together.
+Keep the credits. Run the related tests. Add a note to docs/ai-log/10-dombyra-sound.md as
+"Part 2", commit "fix: shorter dombra clip" and push.
+```
+
+## Response
+
+**New clip (same source, same licence).** Still "Moon and stars" by Rustem4397, CC BY-SA 4.0. The licence check
+in Part 1 still applies, and the credits stay (README and how-built.html, now saying "2.5-second excerpt").
+Every 2.5 s window that starts on a strum onset (RMS every 50 ms, onset = +4 dB jump) was scored on loudness,
+evenness, quiet frames and number of strums. The top two (97.6 s and 143.25 s) were compared as spectrograms.
+**1:37.6–1:40.1** has continuous strumming from the first to the last frame and starts on a strum. Same settings
+as before, only the cut and fades changed:
+
+```
+ffmpeg -ss 97.6 -t 2.5 -i Moon_and_stars.webm -vn -ac 1 -ar 44100 \
+  -af "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.05,afade=t=out:st=2.1:d=0.4" \
+  -map_metadata -1 -c:a libmp3lame -b:a 96k -id3v2_version 0 public/audio/dombra.mp3
+```
+
+Result: 2.495 s, mono, 96 kbps, 30 KB (was 72 KB), mean −16.4 dB, peak −1.5 dB.
+
+**Pose = clip length.**
+- `sound.js` exports `DOMBRA_MS = 2500`, the clip length in one place. The 2D pose (`pose-avatar.js`, dombyra hold)
+  and the 3D model (`avatar3d.js`, dombyra action was 3.6 s) both use it.
+- A first probe showed the sound starts ~0.3 s after the pose on **first** use (download), so it ended ~0.5 s
+  later than the pose. Fix: the audio element sends `dombra:playing` (with the ms left) and `dombra:ended`.
+  2D: when the sound really starts, the pose waits for `dombra:ended` and then goes to idle. A timer of
+  "time left + 0.5 s" is a fallback in case `ended` never comes. 3D: on `dombra:playing` the action is shifted to
+  end when the sound ends. Without sound (play blocked, or the idle random pose) the pose simply lasts `DOMBRA_MS`.
+- Found while doing this: in 3D mode a click on the model waved without stopping the dombyra sound. It now
+  sends the same `avatar:action` event as the 2D avatar, so `sound.js` stops the recording.
+- Texts: the hint "about 6 s" → "about 2.5 s" (EN/RU/KK), credit "6-second" → "2.5-second", README, AGENTS.md.
+
+## Checks
+
+- Sync probe in headless Chrome (sound toggle off, autoplay needs a gesture): 1st play (download): sound starts
+  +306 ms after the pose, the pose is held 2998 ms, **sound and pose end 0 ms apart**. 2nd play (cached): starts
+  +8 ms, pose 2546 ms, **0 ms apart**.
+- Part 1 probe again: no mp3 request before the click; plays at volume 0.6 with the toggle off; wave/reset/click
+  on the avatar stop it; idle random pose: 0 plays, 0 requests; RU/KK texts OK; 0 console errors.
+- `tests/e2e.mjs` `ONLY=T17,T17b,T19`: T17b and T19 PASS. T17 PASS in 13 of 15 runs. The 2 failures were both the
+  same check, "no WebGL" (the live text after clicking the 3D toggle in a browser without WebGL). It is a timing
+  flake in the test's click, not this change: the **unchanged code** (git stash) failed the same check in 1 of
+  4 runs (live text empty). No other T17 check ever failed.
+- `npx html-validate "public/**/*.html"`: no errors. `node --check` on the changed modules.
+
+## Files
+
+- `public/audio/dombra.mp3` (re-cut)
+- `public/assets/js/sound.js`, `pose-avatar.js`, `avatar3d.js`
+- `public/i18n/en.json`, `ru.json`, `kk.json`, `public/how-built.html`
+- `README.md`, `AGENTS.md`, `docs/ai-log/10-dombyra-sound.md` (this part)
