@@ -3,7 +3,8 @@
  *
  * Commands: help, about, skills, projects, education, hobbies, contact, lang kk|ru|en,
  * theme lime|amber|cyan, clear, dombyra, marathon, and for the mini-me (2D poses or the 3D model):
- * wave, jump, dance, football, reset (dombyra also makes it play). Up/Down = history.
+ * wave, jump, dance, football, reset (dombyra also makes it play and plays a real dombyra recording,
+ * see sound.js). Up/Down = history.
  * Every reply comes from the i18n files. Each entry in the log is stored as a function,
  * so after a language switch the whole log is drawn again in the new language.
  * Output uses createElement/textContent only (the visitor's input is never parsed as HTML).
@@ -18,7 +19,7 @@
  */
 import { t, setLang, LANGS, onLangChange } from './i18n.js?v=dev';
 import { getProjects } from './projects.js?v=dev';
-import { playSound } from './sound.js?v=dev';
+import { playSound, playDombra } from './sound.js?v=dev';
 
 const THEMES = ['lime', 'amber', 'cyan'];
 const MAX_ENTRIES = 80;
@@ -115,11 +116,12 @@ function run(raw) {
     }
   }
   if (name === 'dombyra') {
-    playSound('dombyra');
-    if (avatarAct('dombyra')) {
-      add(cmdText, () => [...COMMANDS.dombyra(), line(t('terminal.avatar_dombyra'), 'ok')]);
-      return;
-    }
+    playDombra();   // run() is always a click or Enter, so the browser allows the audio
+    const acted = avatarAct('dombyra');
+    add(cmdText, () => [...COMMANDS.dombyra(),
+      ...(acted ? [line(t('terminal.avatar_dombyra'), 'ok')] : []),
+      line(t('terminal.dombyra_sound'), 'dim')]);
+    return;
   }
   const fn = COMMANDS[name];
   // The unknown command is cut to 30 characters so a long paste cannot flood the log.

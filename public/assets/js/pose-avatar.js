@@ -161,7 +161,11 @@ export function initPoseAvatar() {
 
   setMode('2d');
   avatar.dataset.pose = 'idle';
-  avatar.addEventListener('click', () => act('wave', 'pointer'));   // a <button>: Enter and Space click too
+  // A <button>: Enter and Space click too. Sent as an event like the terminal's, so sound.js hears it
+  // (another pose stops the dombyra recording).
+  avatar.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('avatar:action', { detail: { name: 'wave', source: 'pointer' } }));
+  });
   document.addEventListener('avatar:action', (e) => { if (mode !== '3d') act(e.detail.name, e.detail.source); });
 
   toggle.addEventListener('click', () => {

@@ -5,6 +5,12 @@
  * - The choice is remembered in localStorage ("sound" = "on" | "off").
  * - The button keeps one accessible name ("Sound") with aria-pressed; the visible text says on/off.
  * - Clicks play on buttons and .btn links; the terminal plays its own "enter" sound.
+ *
+ * Dombyra: the "dombyra" command (terminal or pose button) plays a real recording, /audio/dombra.mp3
+ * (6 s excerpt of "Moon and stars" by Rustem4397, Wikimedia Commons, CC BY-SA 4.0; see README "Credits").
+ * It is always started by a click or Enter, so it may play even with the toggle off (the terminal says so).
+ * The file is fetched only on first use, plays at volume 0.6, and stops when another pose or "reset"
+ * runs. The idle random pose never starts it.
  */
 import { t, onLangChange } from './i18n.js?v=dev';
 
@@ -40,17 +46,36 @@ function blip(freq, length, type = 'triangle', volume = 0.05, delay = 0) {
   osc.stop(start + length + 0.02);
 }
 
-/** kind: "click" (buttons), "enter" (terminal), "dombyra" (a few plucked notes). */
+/** kind: "click" (buttons), "enter" (terminal). */
 export function playSound(kind = 'click') {
   if (!enabled) return;
   if (kind === 'enter') {
     blip(660, 0.05, 'square', 0.03);
     blip(990, 0.06, 'square', 0.025, 0.05);
-  } else if (kind === 'dombyra') {
-    [392, 440, 523, 440, 392].forEach((f, i) => blip(f, 0.35, 'triangle', 0.06, i * 0.16));
   } else {
     blip(520, 0.035);
   }
+}
+
+// ---------- real dombyra recording ----------
+const DOMBRA_SRC = '/audio/dombra.mp3?v=dev';
+let dombra = null;
+
+/** Play the recording from the start. Call only from a click/Enter handler (a user gesture). */
+export function playDombra() {
+  if (!dombra) {
+    dombra = new Audio(DOMBRA_SRC);   // created here, so the file is downloaded only on first use
+    dombra.volume = 0.6;
+  }
+  dombra.currentTime = 0;
+  const p = dombra.play();
+  if (p) p.catch(() => { /* blocked or not loaded: the pose still plays, silently */ });
+}
+
+export function stopDombra() {
+  if (!dombra || dombra.paused) return;
+  dombra.pause();
+  dombra.currentTime = 0;
 }
 
 function render() {
@@ -79,6 +104,12 @@ export function initSound() {
     const target = e.target.closest('button, .btn, .pill-btn');
     if (!target || target === btn || target.classList.contains('terminal-run')) return;
     playSound('click');
+  });
+
+  // Another pose or "reset" (terminal, pose buttons, a click on the avatar) stops the dombyra.
+  // The idle random pose is decoration: it neither starts nor stops it.
+  document.addEventListener('avatar:action', (e) => {
+    if (e.detail.name !== 'dombyra' && e.detail.source !== 'idle') stopDombra();
   });
 
   onLangChange(render);

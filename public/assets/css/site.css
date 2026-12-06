@@ -1541,6 +1541,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .how-list li::marker { color: var(--lime); }
 .how-list-num { font-variant-numeric: tabular-nums; }
 .how-actions { margin-top: 2rem; }
+.how-subtitle { margin-top: 3rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
 
 /* Architecture diagram: plain HTML boxes; the lines and arrowheads are CSS borders.
    Phones: one column, each main box followed by its side box (indented).

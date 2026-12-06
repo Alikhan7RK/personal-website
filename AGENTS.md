@@ -33,6 +33,8 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
   data/                 sample-projects.en.json, .ru.json, .kk.json: demo projects for Live Server
                         (same format as /api/projects.php?lang=; same data as setup/seed-projects.sql)
   img/                  WebP photos and avatar cutouts (EXIF removed)
+  audio/dombra.mp3      6 s dombyra clip for the Playground "dombyra" command (CC BY-SA 4.0, credit in README
+                        and how-built.html); played by sound.js only after a click/Enter, never on the idle pose
   api/                  PHP JSON endpoints: _lib.php, _notify.php, projects.php, contact.php, track.php,
                         config.example.php; lib/phpmailer/ (PHPMailer 6.x + LICENSE, blocked from the web)
                         (config.php exists only on the server and locally; it is git-ignored)
