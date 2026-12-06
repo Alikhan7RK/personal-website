@@ -10,6 +10,11 @@
  *
  * Extras: the ">_" header button and the Konami code (↑↑↓↓←→←→BA) scroll to the terminal
  * and focus its input. Keys are never taken while the visitor types in a field.
+ *
+ * Like a real terminal, the "$" line follows the last output line (output and form scroll together
+ * in #terminal-screen). A click anywhere in the window focuses the input, unless text is being selected.
+ * Commands in the welcome line and in "help" are buttons; any element with data-term-cmd (also the pose
+ * buttons under the avatar) runs its command as if it was typed.
  */
 import { t, setLang, LANGS, onLangChange } from './i18n.js?v=dev';
 import { getProjects } from './projects.js?v=dev';
@@ -26,20 +31,25 @@ const HOBBIES = ['football', 'volleyball', 'running', 'gym', 'chess', 'dombyra',
 const HELP = ['help', 'about', 'skills', 'projects', 'education', 'hobbies', 'contact', 'lang', 'theme', 'clear', 'dombyra', 'marathon',
   'wave', 'jump', 'dance', 'football', 'reset'];
 const AVATAR = ['wave', 'jump', 'dance', 'football', 'reset'];
+const WELCOME = ['help', 'about', 'skills', 'projects', 'education', 'hobbies', 'contact', 'dombyra', 'marathon'];
+const NEEDS_ARG = ['lang', 'theme'];   // their help key shows the arguments, so it is not a button
 
-let term, out, form, input;
-let entries = [];          // { cmd: string|null, lines: () => [{ text, kind, key }] }
+let term, screen, out, form, input;
+let entries = [];          // { cmd: string|null, lines: () => [{ text, kind, key, keyCmd, cmds }] }
 const history = [];
 let historyPos = 0;
 let draft = '';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const line = (text, kind = 'out', key) => ({ text, kind, key });
+const line = (text, kind = 'out', key, extra = {}) => ({ text, kind, key, ...extra });
+const welcome = () => [line(t('playground.welcome'), 'dim', undefined, { cmds: WELCOME })];
 
 // ---------- commands ----------
 const COMMANDS = {
   help: () => [line(t('terminal.help_intro'), 'dim'),
-    ...HELP.map((c) => line(t(`terminal.h_${c}`), 'out', c === 'lang' ? 'lang kk|ru|en' : c === 'theme' ? 'theme lime|amber|cyan' : c))],
+    ...HELP.map((c) => (NEEDS_ARG.includes(c)
+      ? line(t(`terminal.h_${c}`), 'out', c === 'lang' ? 'lang kk|ru|en' : 'theme lime|amber|cyan')
+      : line(t(`terminal.h_${c}`), 'out', c, { keyCmd: c })))],
   about: () => [line(t('about.bio'))],
   skills: () => [line(t('terminal.skills_intro'), 'dim'),
     line(SKILLS.map((s) => s || t('about.skill_cisco')).join(' · '), 'ok')],
@@ -124,6 +134,15 @@ function avatarAct(name) {
 }
 
 // ---------- drawing ----------
+function cmdButton(cmd, className) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = className;
+  b.dataset.termCmd = cmd;
+  b.textContent = cmd;
+  return b;
+}
+
 function drawEntry(entry) {
   const frag = document.createDocumentFragment();
   if (entry.cmd !== null) {
@@ -135,10 +154,12 @@ function drawEntry(entry) {
     p.append(prompt, document.createTextNode(entry.cmd));
     frag.append(p);
   }
-  entry.lines().forEach(({ text, kind, key }) => {
+  entry.lines().forEach(({ text, kind, key, keyCmd, cmds }) => {
     const p = document.createElement('p');
     p.className = `term-line term-${kind}`;
-    if (key) {
+    if (keyCmd) {
+      p.append(cmdButton(keyCmd, 'term-key term-link'));
+    } else if (key) {
       const k = document.createElement('span');
       k.className = 'term-key';
       k.textContent = key;
@@ -146,8 +167,23 @@ function drawEntry(entry) {
     }
     p.append(document.createTextNode(text));
     frag.append(p);
+    if (cmds) {
+      const row = document.createElement('p');
+      row.className = 'term-line term-cmds';
+      cmds.forEach((c) => row.append(cmdButton(c, 'term-chip term-link')));
+      frag.append(row);
+    }
   });
   return frag;
+}
+
+/** Only the newest command buttons stay in the Tab order, so Tab does not walk through the whole log. */
+function retireLinks() {
+  out.querySelectorAll('.term-link').forEach((b) => { b.tabIndex = -1; });
+}
+
+function scrollDown() {
+  screen.scrollTop = screen.scrollHeight;
 }
 
 function add(cmd, lines) {
@@ -158,15 +194,21 @@ function add(cmd, lines) {
     renderAll();
     return;
   }
-  out.append(drawEntry(entry));   // only the new lines are added, so the live region reads only them
-  out.scrollTop = out.scrollHeight;
+  const frag = drawEntry(entry);
+  if (frag.querySelector('.term-link')) retireLinks();
+  out.append(frag);   // only the new lines are added, so the live region reads only them
+  scrollDown();
 }
 
 function renderAll() {
   out.setAttribute('aria-busy', 'true');
   out.textContent = '';
-  entries.forEach((e) => out.append(drawEntry(e)));
-  out.scrollTop = out.scrollHeight;
+  entries.forEach((e) => {
+    const frag = drawEntry(e);
+    if (frag.querySelector('.term-link')) retireLinks();
+    out.append(frag);
+  });
+  scrollDown();
   out.setAttribute('aria-busy', 'false');
 }
 
@@ -211,17 +253,32 @@ function onGlobalKey(e) {
 // ---------- init ----------
 export function initTerminal() {
   term = document.getElementById('terminal');
+  screen = document.getElementById('terminal-screen');
   out = document.getElementById('terminal-output');
   form = document.getElementById('terminal-form');
   input = document.getElementById('terminal-input');
-  if (!term || !out || !form || !input) return;
+  if (!term || !screen || !out || !form || !input) return;
 
   let saved = null;
   try { saved = localStorage.getItem('terminal-theme'); } catch (e) { /* ignore */ }
   term.dataset.theme = THEMES.includes(saved) ? saved : 'lime';
 
-  entries = [{ cmd: null, lines: () => [line(t('playground.welcome'), 'dim')] }];
+  entries = [{ cmd: null, lines: welcome }];
   renderAll();
+
+  // Command buttons: in the log, and the pose buttons under the avatar.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-term-cmd]');
+    if (b) run(b.dataset.termCmd);
+  });
+
+  // A click anywhere in the window focuses the input, unless it hit a control or the visitor selected text.
+  term.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, input')) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed && term.contains(sel.anchorNode)) return;
+    input.focus({ preventScroll: true });
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();

@@ -306,6 +306,74 @@ await T('T17', async () => {
   rec('T17', ok, log.join('; '));
 });
 
+// T17b Playground usability: prompt under the output, click-to-focus, placeholder, command buttons,
+// pose buttons, idle pose after 8 s (not with reduced motion), 360px
+await T('T17b', async () => {
+  const log = [];
+  let ok = true;
+  const check = (cond, msg) => { log.push(`${cond ? 'ok' : 'FAIL'} ${msg}`); if (!cond) ok = false; };
+  const gap = (p) => p.evaluate(() => Math.round(document.getElementById('terminal-form').getBoundingClientRect().top
+    - document.getElementById('terminal-output').getBoundingClientRect().bottom));
+  const cmdLines = (p) => p.$$eval('#terminal-output .term-cmd', (ls) => ls.map((l) => l.textContent));
+
+  const a = await page(); await open(a, '/?lang=en');
+  await a.$eval('#terminal', (n) => n.scrollIntoView({ block: 'start' })); await sleep(1800);
+  check(await gap(a) <= 10, `"$" line right under the welcome text (gap ${await gap(a)}px)`);
+  const ph = await a.$eval('#terminal-input', (i) => i.placeholder);
+  check(ph === I.en.playground.placeholder, `placeholder "${ph}"`);
+  const caret = await a.$eval('.terminal-caret', (c) => `${getComputedStyle(c).display} ${getComputedStyle(c).animationName}`);
+  check(caret === 'block term-blink', `blinking caret while unfocused: ${caret}`);
+  const box = await a.$eval('#terminal-screen', (n) => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 20 }; });
+  await a.mouse.click(box.x, box.y); await sleep(100);
+  check(await a.evaluate(() => document.activeElement.id) === 'terminal-input', 'click on empty terminal area focuses the input');
+  await a.keyboard.type('about'); await a.keyboard.press('Enter'); await sleep(150);
+  check((await cmdLines(a)).pop() === 'visitor@alikhan:~$ about', 'typing "about" + Enter runs it');
+  const chips = await a.$$eval('#terminal-output .term-chip', (b) => b.map((x) => x.dataset.termCmd));
+  check(chips.includes('help') && chips.length === 9, `welcome command buttons: ${chips.join(' ')}`);
+  await a.click('.term-chip[data-term-cmd="help"]'); await sleep(150);
+  const keys = await a.$$eval('#terminal-output .term-key.term-link', (b) => b.filter((x) => x.tabIndex === 0).map((x) => x.dataset.termCmd));
+  const oldChips = await a.$$eval('#terminal-output .term-chip', (b) => b.every((x) => x.tabIndex === -1));
+  check(keys.length === 15 && oldChips, `help: ${keys.length} clickable commands, older buttons out of Tab order: ${oldChips}`);
+  await a.click('.term-link[data-term-cmd="skills"]'); await sleep(150);
+  check((await cmdLines(a)).pop() === 'visitor@alikhan:~$ skills', 'click "skills" in help runs it');
+  check(await gap(a) <= 10, `"$" line still under the last output line (gap ${await gap(a)}px)`);
+  const vis = await a.evaluate(() => { const s = document.getElementById('terminal-screen'); const f = document.getElementById('terminal-form').getBoundingClientRect(); const r = s.getBoundingClientRect(); return f.bottom <= r.bottom + 1 && s.scrollHeight > s.clientHeight; });
+  check(vis, 'long output: the screen scrolls and keeps the "$" line visible');
+  await a.focus('.pose-btn[data-term-cmd="dombyra"]'); await a.keyboard.press('Enter'); await sleep(150);
+  const pose = await a.$eval('#pose-avatar', (n) => n.dataset.pose);
+  check((await cmdLines(a)).pop() === 'visitor@alikhan:~$ dombyra' && pose === 'dombyra', `pose button (keyboard) prints "$ dombyra", pose ${pose}`);
+  const ring = await a.$eval('.pose-btn[data-term-cmd="dombyra"]', (b) => getComputedStyle(b).outlineColor);
+  check(ring === 'rgb(202, 255, 56)', `pose button focus ring ${ring}`);
+  await a.click('[data-lang="ru"]'); await sleep(600);
+  const ru = await a.evaluate(() => [document.querySelector('.pose-btn').textContent, document.getElementById('terminal-input').placeholder]);
+  check(ru[0] === I.ru.playground.btn_wave && ru[1] === I.ru.playground.placeholder, `RU: "${ru[0]}", "${ru[1]}"`);
+  // idle: no input for 8 s while #playground is in view → one random pose
+  await a.$eval('#avatar-stage', (n) => n.scrollIntoView({ block: 'center' })); await sleep(2900);   // dombyra ends
+  const before = await a.$eval('#pose-avatar', (n) => n.dataset.pose);
+  await sleep(6500);
+  const idlePose = await a.$eval('#pose-avatar', (n) => n.dataset.pose);
+  check(before === 'idle' && idlePose !== 'idle', `idle 8 s → random pose "${idlePose}"`);
+  await a.click('[data-lang="en"]'); await sleep(300);
+  await a.close();
+
+  const b = await page(1366, 768, { reduce: true }); await open(b, '/?lang=en');
+  await b.$eval('#avatar-stage', (n) => n.scrollIntoView({ block: 'center' })); await sleep(9500);
+  const rp = await b.$eval('#pose-avatar', (n) => n.dataset.pose);
+  check(rp === 'idle', `reduced motion: no idle pose after 9.5 s (${rp})`);
+  await b.close();
+
+  const d = await page(360, 740, { mobile: true }); await open(d, '/?lang=kk');
+  await d.$eval('.pose-actions', (n) => n.scrollIntoView({ block: 'center' })); await sleep(2000);
+  const row = await d.$$eval('.pose-btn', (bs) => bs.map((x) => x.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= 360));
+  const sw = await d.evaluate(() => document.documentElement.scrollWidth);
+  await d.tap('.pose-btn[data-term-cmd="jump"]'); await sleep(150);
+  const jp = await d.$eval('#pose-avatar', (n) => n.dataset.pose);
+  check(row && sw === 360 && jp === 'jump', `360px KK: pose buttons inside the screen ${row}, scrollWidth ${sw}, tap Jump → ${jp}`);
+  await d.close();
+
+  rec('T17b', ok, log.join('; '));
+});
+
 // T18 badge + skill tree, keyboard and phone
 await T('T18', async () => {
   const p = await page(); await open(p);

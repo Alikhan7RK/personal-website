@@ -1010,11 +1010,16 @@ button, input, textarea { font: inherit; color: inherit; }
 .terminal-dots span:nth-child(3) { background: #28c840; }
 .terminal-title { color: var(--muted); font-weight: 700; font-size: .85rem; }
 
-.terminal-output {
+/* Output and the "$" form scroll together: the prompt sits right under the last line, like a real terminal. */
+.terminal-screen {
   flex: 1;
-  padding: 1rem 1.1rem .25rem;
-  overflow-y: auto;
+  min-height: 0;
   max-height: 360px;
+  overflow-y: auto;
+  cursor: text;
+}
+.terminal-output {
+  padding: 1rem 1.1rem 0;
   overflow-wrap: anywhere;
 }
 .terminal-output p { margin-bottom: .35rem; }
@@ -1023,8 +1028,42 @@ button, input, textarea { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   gap: .5rem;
-  padding: .5rem 1.1rem 1rem;
+  padding: .15rem 1.1rem 1rem;
 }
+.terminal-input::placeholder { color: var(--muted); opacity: 1; }
+.terminal-input { text-overflow: ellipsis; }
+/* Blinking block caret while the input is empty and not focused (when focused, the real caret blinks). */
+.terminal-caret {
+  display: none;
+  width: .6em;
+  height: 1.15em;
+  margin-right: -.25rem;
+  background: var(--term-accent, var(--lime));
+}
+.terminal-form:not(:focus-within):has(.terminal-input:placeholder-shown) .terminal-caret { display: inline-block; }
+
+/* Clickable commands in the log (welcome line, help) */
+.term-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.term-link:hover { text-decoration-style: solid; }
+.term-cmds { display: flex; flex-wrap: wrap; gap: .4rem; }
+.term-chip {
+  padding: .2rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #161616;
+  color: var(--term-accent, var(--lime));
+  text-decoration: none;
+}
+.term-chip:hover { border-color: var(--term-accent, var(--lime)); }
 .terminal-prompt { color: var(--lime); font-weight: 700; }
 .terminal-input {
   flex: 1;
@@ -1049,6 +1088,23 @@ button, input, textarea { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .terminal-run:hover { color: var(--text); }
+
+.avatar-col { display: grid; gap: 1rem; }
+/* Pose buttons under the avatar: same actions as the terminal commands */
+.pose-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.pose-btn {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pose-btn:hover { border-color: var(--lime); color: var(--lime); }
+.pose-btn:active { background: var(--lime); color: var(--on-lime); }
 
 .avatar-stage {
   position: relative;
@@ -1139,6 +1195,7 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (min-width: 850px) {
   .playground-grid { grid-template-columns: 1.4fr 1fr; }
   .terminal { min-height: 420px; }
+  .terminal-screen { max-height: 380px; }
 }
 
 /* ---------- Contact ---------- */
@@ -1428,7 +1485,11 @@ button, input, textarea { font: inherit; color: inherit; }
   .pose-avatar[data-pose="dombyra"] .pose-notes span:nth-child(2) { animation-delay: .4s; }
   .pose-avatar[data-pose="dombyra"] .pose-notes span:nth-child(3) { animation-delay: .8s; }
   .pose-avatar[data-pose="football"] .pose-img { animation: pose-kick 1.1s ease-out 2; }
+  .terminal-caret { animation: term-blink 1.1s steps(1) infinite; }
+  .pose-btn { transition: border-color .15s, color .15s, transform .15s; }
+  .pose-btn:hover { transform: translateY(-2px); }
 }
+@keyframes term-blink { 50% { opacity: 0; } }
 @keyframes pose-breathe { 50% { transform: translateY(-5px) scaleY(1.008); } }
 @keyframes pose-rock { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 @keyframes pose-rock-soft { 25% { transform: rotate(-1.6deg); } 75% { transform: rotate(1.6deg); } }

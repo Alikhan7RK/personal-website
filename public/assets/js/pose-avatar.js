@@ -10,6 +10,9 @@
  * The three.js model (avatar3d.js) is an option: the "3D" button imports it only when clicked,
  * so three.js is never downloaded by default. While 3D runs, it handles the same events and
  * the 2D avatar ignores them. If WebGL is missing or 3D fails, the 2D avatar comes back.
+ *
+ * Idle: when the visitor stays in #playground for 8 s without moving, scrolling, tapping or typing,
+ * one random pose plays once (never with reduced motion), in 2D or 3D.
  */
 import { t, onLangChange } from './i18n.js?v=dev';
 
@@ -19,6 +22,7 @@ const POSES = {
 };
 const ACTIONS = ['wave', 'jump', 'dance', 'dombyra', 'football'];
 const HOLD_MS = 2500;
+const IDLE_MS = 8000;
 const src = (name) => `/img/poses/pose-${name}.webp?v=dev`;
 
 let stage, avatar, img, live, toggle;
@@ -51,8 +55,9 @@ function act(name, source) {
     show(name);
     timer = setTimeout(() => show('idle'), HOLD_MS);
   }
-  // Terminal commands are already read out by the terminal's live log.
-  if (source !== 'terminal') announce(`terminal.avatar_${name}`);
+  // Only a click/tap on the avatar is announced: terminal commands are read out by the terminal's log,
+  // and an idle pose is decoration.
+  if (source === 'pointer') announce(`terminal.avatar_${name}`);
 }
 
 function preload() {
@@ -111,6 +116,40 @@ function stop3d() {
   back2d('playground.mode_3d_off');
 }
 
+// ---------- idle: one random pose after 8 s without activity ----------
+function initIdle(playground) {
+  let timer = 0;
+  let inView = false;
+  let lastBump = 0;
+
+  const fire = () => {
+    timer = 0;
+    if (!inView || document.hidden || reduceQuery.matches) return;
+    const name = ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
+    // Same event as the terminal, so 2D and 3D both react; it waits for new activity before it can repeat.
+    document.dispatchEvent(new CustomEvent('avatar:action', { detail: { name, source: 'idle' } }));
+  };
+  const arm = () => {
+    clearTimeout(timer);
+    timer = inView && !reduceQuery.matches ? setTimeout(fire, IDLE_MS) : 0;
+  };
+  const bump = () => {
+    const now = Date.now();
+    if (now - lastBump < 250) return;   // pointermove fires often: re-arm at most 4 times a second
+    lastBump = now;
+    arm();
+  };
+
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach((type) => {
+    window.addEventListener(type, bump, { passive: true });
+  });
+  document.addEventListener('visibilitychange', arm);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    arm();
+  }, { threshold: 0.2 }).observe(playground);
+}
+
 // ---------- init ----------
 export function initPoseAvatar() {
   stage = document.getElementById('avatar-stage');
@@ -134,6 +173,7 @@ export function initPoseAvatar() {
 
   // Preload every pose once the visitor reaches #playground, so the swaps are instant.
   const playground = document.getElementById('playground');
+  if (playground && 'IntersectionObserver' in window) initIdle(playground);
   if (playground && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;

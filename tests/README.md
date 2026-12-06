@@ -5,7 +5,7 @@ Nothing here is deployed (CI uploads only `public/`), and the site does not use 
 
 | File | Tests | What it does |
 |---|---|---|
-| `e2e.mjs` | T01–T09, T11, T14–T19 | Headless Chrome (`puppeteer-core`) on the local server: navigation, KZ/RU/EN, 360px, keyboard + modal, alt text, contact form, privacy, mini-me poses + 3D toggle, badge + skill tree, reduced motion, admin lockout + CSRF, stats |
+| `e2e.mjs` | T01–T09, T11, T14–T19, T17b | Headless Chrome (`puppeteer-core`) on the local server: navigation, KZ/RU/EN, 360px, keyboard + modal, alt text, contact form, privacy, mini-me poses + 3D toggle, Playground usability (T17b), badge + skill tree, reduced motion, admin lockout + CSRF, stats |
 | `link-check.mjs` | T12 | Every link in the 3 HTML pages, the sitemap and the sample projects |
 | `live-check.mjs` | T13, T20 | Headless Chrome on the live site: HTTPS, headers, deployed asset versions, `build-info.json` |
 | `hero-outline.mjs` | — | Outlined surname in the hero at 360px in KK/RU/EN (fill = hero background, 4px stroke, `paint-order: stroke fill`); screenshots in `tests/screenshots/` (`OLD=1` renders the old CSS for comparison) |

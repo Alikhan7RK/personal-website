@@ -104,3 +104,100 @@ anywhere (still in git history).
 - `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`
 - `.gitignore`
 - `docs/ai-log/09-pose-avatar.md` (this file)
+
+---
+
+# Part 2 · Playground usability, pose buttons
+
+- **Date and time:** 2026-12-06, 13:41 (Asia/Almaty, UTC+5)
+- **Tool:** Claude Code (VS Code extension)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+- **Mode:** Auto
+- **Commit:** `fix: playground usability, pose buttons`
+
+## Prompt
+
+```
+Playground usability fixes (found by manual testing):
+0. Make the input line behave like a real terminal: the "$" prompt line sits directly under the
+   last output line (right after the welcome text at first) and moves down as output grows, instead
+   of being pinned to the bottom of the empty window. Auto-scroll to keep it visible.
+1. Clicking anywhere inside the terminal window focuses the input (except when the visitor is
+   selecting text). Show a blinking caret and a translated placeholder in the input, e.g.
+   "type help or click a command below". If typing in the input does not work at all, find and fix
+   that bug (check the Konami/keyboard handlers in effects.js and terminal.js).
+2. Under the pose avatar add a row of pill buttons: Wave, Jump, Dance, Dombyra, Football
+   (translated KZ/RU/EN, dark design, lime focus ring). Each runs the same action as the command
+   and prints it in the terminal ("$ dombyra"). Wraps nicely at 360px.
+3. In the terminal welcome line and in "help", show the commands as clickable buttons that run them.
+4. When the visitor stays in the Playground idle for 8 s, play one random pose once (not with
+   reduced motion).
+No inline scripts/styles, ?v= on assets, html-validate, 0 console errors at 360/1366, keyboard works.
+Do NOT open public/api/config.php. Add "Part 2" to docs/ai-log/09-pose-avatar.md,
+commit "fix: playground usability, pose buttons" and push.
+```
+
+## Response
+
+**"Typing does not work": investigated, no handler bug.** In headless Chrome at 1366×768 and 360×740 (touch), a
+click/tap on the input focuses it and typing `help` fills it; `elementFromPoint` at the input's centre is the
+input itself (nothing covers it). The global key handlers do not block typing: `effects.js` only handles Escape
+for the mobile menu, and the Konami handler in `terminal.js` never calls `preventDefault` and ignores keys while a
+field has focus. The real problem was the target: the input was a thin unlabeled line pinned to the bottom of a
+tall, empty window, and a click on that window did nothing. Points 0 and 1 fix exactly that.
+
+**0. Prompt follows the output.** New `#terminal-screen` wraps the output and the form and is the only scroll
+container (`max-height` 360px, 380px from 850px). The form now comes right after the last output line, and every
+new entry scrolls the screen to the bottom, so the "$" line stays visible.
+
+**1. Click to focus, caret, placeholder.** A click anywhere in `#terminal` focuses the input unless it hit a
+button/link/input or text is selected inside the terminal (`getSelection()` not collapsed). Translated placeholder
+`playground.placeholder` ("type help or click a command": the clickable commands are above the input, so not
+"below"); it ends with an ellipsis if it does not fit at 360px. A lime block caret (`.terminal-caret`, follows the
+terminal theme colour) blinks after "$" while the input is empty and not focused (`:has(:placeholder-shown)`);
+when focused, the browser's own caret blinks. With reduced motion the block stays still.
+
+**2. Pose buttons.** `.pose-actions` (`role="group"`, translated `aria-label`) under the avatar with five pill
+buttons (translated labels, dark card style, global lime `:focus-visible` ring, lime on hover). Each has
+`data-term-cmd`; one delegated click handler in `terminal.js` runs that command exactly as if it was typed, so the
+log shows `visitor@alikhan:~$ dombyra` and the 2D or 3D avatar acts. They wrap with `flex-wrap` at 360px.
+
+**3. Clickable commands in the log.** The welcome line ("Welcome! Type a command or click one:") is followed by
+command chips (help, about, skills, projects, education, hobbies, contact, dombyra, marathon). In `help`, every
+command name is a button, except `lang` and `theme`, which need an argument and stay text. Buttons are made with
+`createElement`/`textContent`. So Tab does not walk through the whole log, only the newest set of command buttons
+stays in the Tab order (older ones get `tabindex=-1` and remain clickable).
+
+**4. Idle pose.** `pose-avatar.js` re-arms an 8 s timer on pointer move/down, key, wheel, scroll and touch
+(at most 4 times a second) while at least 20% of `#playground` is in view. When it fires, it sends one random
+`avatar:action` (`source: 'idle'`), so 2D and 3D both react; it repeats only after new activity. It never runs
+with reduced motion or in a hidden tab. Idle poses are not announced: the live region now speaks only for a
+click/tap on the avatar (2D and 3D).
+
+**Translations (EN/RU/KK).** New `playground.placeholder`, `playground.actions_label`, `playground.btn_wave|jump|
+dance|dombyra|football`; changed `playground.welcome` and `terminal.help_intro` ("Commands (click one to run it):").
+
+**Fix in the docs.** Part 1 had replaced the wrong row in `docs/test-plan.md` (the traceability line for
+interaction 8 instead of the T17 row). Both rows are correct now, and T17b was added.
+
+## Checks
+
+- `npx html-validate@8 "public/**/*.html"`: no errors; CI check for unversioned CSS/JS URLs passes; `node --check`
+  on every module.
+- `tests/e2e.mjs`: T01–T09, T11, T16–T19 and the new **T17b** PASS, **0 page errors** (1366 and 360).
+  T17b: prompt 6px under the output (the last line's margin) before and after output; placeholder; blinking caret;
+  click on the empty area focuses the input; typed and clicked commands run; 9 welcome buttons, 15 help buttons,
+  older buttons out of the Tab order; the screen scrolls with "$" visible; Dombyra pose button by keyboard prints
+  `$ dombyra` and changes the pose, lime focus ring; RU labels and placeholder; idle 8 s → random pose; reduced
+  motion → none; 360px KK: buttons inside the screen, `scrollWidth` 360, tap Jump → jump.
+- Separate probe: drag-selecting the welcome text does not move focus to the input.
+- Screenshots at 1366×768 and 360×740 checked by eye (not committed).
+
+## Files
+
+- `public/index.html` (terminal screen wrapper, caret, placeholder, `.avatar-col`, pose buttons)
+- `public/assets/js/terminal.js`, `pose-avatar.js`, `avatar3d.js`
+- `public/assets/css/site.css`
+- `public/i18n/en.json`, `ru.json`, `kk.json`
+- `tests/e2e.mjs` (T17b), `tests/README.md`, `docs/test-plan.md`, `AGENTS.md`
+- `docs/ai-log/09-pose-avatar.md` (this part)

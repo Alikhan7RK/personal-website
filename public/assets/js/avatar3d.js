@@ -417,8 +417,8 @@ export function initAvatar(stage, onFail) {
     } else {
       return;
     }
-    // Terminal commands are already read out by the terminal's live log; other actions are announced here.
-    if (source !== 'terminal') announce(name);
+    // Only a click/tap is announced: terminal commands are read out by the terminal's log, idle poses are decoration.
+    if (source === 'pointer') announce(name);
     start();
   }
 

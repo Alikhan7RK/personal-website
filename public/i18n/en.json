@@ -181,7 +181,7 @@
     "title": "Try something cool.",
     "intro": "A small terminal: type help and press Enter.",
     "output_label": "Terminal output",
-    "welcome": "Welcome! Type help to see the commands.",
+    "welcome": "Welcome! Type a command or click one:",
     "input_label": "Command",
     "run": "Run",
     "pose_idle": "Illustrated avatar of Alikhan standing in a grey hoodie",
@@ -194,10 +194,17 @@
     "toggle_3d": "3D model",
     "mode_3d_on": "3D model on. Press 3D again for the pictures.",
     "mode_3d_off": "3D model off. Back to the pictures.",
-    "mode_3d_fail": "The 3D model cannot run here (reduced motion or no WebGL), so the pictures stay."
+    "mode_3d_fail": "The 3D model cannot run here (reduced motion or no WebGL), so the pictures stay.",
+    "placeholder": "type help or click a command",
+    "actions_label": "Make mini-me move",
+    "btn_wave": "Wave",
+    "btn_jump": "Jump",
+    "btn_dance": "Dance",
+    "btn_dombyra": "Dombyra",
+    "btn_football": "Football"
   },
   "terminal": {
-    "help_intro": "Commands:",
+    "help_intro": "Commands (click one to run it):",
     "h_help": "show this list",
     "h_about": "who I am",
     "h_skills": "languages and tools",

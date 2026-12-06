@@ -75,8 +75,10 @@ content.md              THE source of truth for every fact on the site
    my role, tech tags and the GitHub link.
 5. Life: polaroid photo cards, slightly rotated, straighten and lift on hover/focus, handwritten-style caption.
 6. Playground terminal: help, about, skills, projects, education, hobbies, contact, lang kk|ru|en, clear,
-   dombyra, marathon (+ wave, jump, dance, football, reset once the 3D avatar exists). Replies from i18n files,
-   output via createElement/textContent, aria-live, Up/Down history.
+   dombyra, marathon, wave, jump, dance, football, reset. Replies from i18n files,
+   output via createElement/textContent, aria-live, Up/Down history. The "$" line follows the output; a click
+   in the window focuses the input; welcome/help commands and the pose buttons under the avatar run commands
+   ([data-term-cmd]); 8 s idle in #playground plays one random pose (not with reduced motion).
 7. Sound toggle: OFF by default, tiny Web Audio clicks, never autoplay.
 8. Mini-me next to the terminal: 2D pose avatar (img/poses/pose-idle|wave|jump|dance|dombyra|football.webp),
    breathing idle, click/Enter waves, terminal commands swap the pose with a short CSS animation (~2.5 s).

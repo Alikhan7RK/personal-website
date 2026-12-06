@@ -440,32 +440,47 @@
             <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
             <span class="terminal-title">visitor@alikhan:~</span>
           </div>
-          <div class="terminal-output" id="terminal-output" role="log" aria-live="polite"
-               aria-label="Terminal output" data-i18n-attr="aria-label:playground.output_label">
-            <p data-i18n="playground.welcome">Welcome! Type help to see the commands.</p>
+          <!-- Output and prompt scroll together, so the "$" line sits right under the last output line. -->
+          <div class="terminal-screen" id="terminal-screen">
+            <div class="terminal-output" id="terminal-output" role="log" aria-live="polite"
+                 aria-label="Terminal output" data-i18n-attr="aria-label:playground.output_label">
+              <p data-i18n="playground.welcome">Welcome! Type a command or click one:</p>
+            </div>
+            <form class="terminal-form" id="terminal-form" autocomplete="off">
+              <span class="terminal-prompt" aria-hidden="true">$</span>
+              <span class="terminal-caret" aria-hidden="true"></span>
+              <label class="visually-hidden" for="terminal-input" data-i18n="playground.input_label">Command</label>
+              <input class="terminal-input" id="terminal-input" name="command" type="text"
+                     autocapitalize="off" spellcheck="false" maxlength="60"
+                     placeholder="type help or click a command" data-i18n-attr="placeholder:playground.placeholder">
+              <button type="submit" class="terminal-run" data-i18n="playground.run">Run</button>
+            </form>
           </div>
-          <form class="terminal-form" id="terminal-form" autocomplete="off">
-            <span class="terminal-prompt" aria-hidden="true">$</span>
-            <label class="visually-hidden" for="terminal-input" data-i18n="playground.input_label">Command</label>
-            <input class="terminal-input" id="terminal-input" name="command" type="text"
-                   autocapitalize="off" spellcheck="false" maxlength="60">
-            <button type="submit" class="terminal-run" data-i18n="playground.run">Run</button>
-          </form>
         </div>
 
         <!-- Mini-me (pose-avatar.js): real pose pictures that the terminal commands swap. The "3D" button loads
              the optional three.js model (avatar3d.js) only when pressed. Changes are announced in #avatar-live. -->
-        <div class="avatar-stage" id="avatar-stage">
-          <p class="visually-hidden" id="avatar-live" aria-live="polite"></p>
-          <button type="button" class="pose-avatar" id="pose-avatar" data-pose="idle">
-            <span class="pose-shadow" aria-hidden="true"></span>
-            <img class="pose-img" id="pose-img" src="/img/poses/pose-idle.webp?v=dev" width="188" height="520" loading="lazy"
-                 alt="Illustrated avatar of Alikhan standing in a grey hoodie" data-i18n-attr="alt:playground.pose_idle">
-            <span class="pose-notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span></span>
-            <span class="visually-hidden" data-i18n="playground.pose_hint">Press to make him wave.</span>
-          </button>
-          <button type="button" class="pill-btn avatar-3d-toggle" id="avatar-3d-toggle" aria-pressed="false"
-                  aria-label="3D model" data-i18n-attr="aria-label:playground.toggle_3d">3D</button>
+        <div class="avatar-col">
+          <div class="avatar-stage" id="avatar-stage">
+            <p class="visually-hidden" id="avatar-live" aria-live="polite"></p>
+            <button type="button" class="pose-avatar" id="pose-avatar" data-pose="idle">
+              <span class="pose-shadow" aria-hidden="true"></span>
+              <img class="pose-img" id="pose-img" src="/img/poses/pose-idle.webp?v=dev" width="188" height="520" loading="lazy"
+                   alt="Illustrated avatar of Alikhan standing in a grey hoodie" data-i18n-attr="alt:playground.pose_idle">
+              <span class="pose-notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span></span>
+              <span class="visually-hidden" data-i18n="playground.pose_hint">Press to make him wave.</span>
+            </button>
+            <button type="button" class="pill-btn avatar-3d-toggle" id="avatar-3d-toggle" aria-pressed="false"
+                    aria-label="3D model" data-i18n-attr="aria-label:playground.toggle_3d">3D</button>
+          </div>
+          <!-- Each button runs the terminal command of the same name (terminal.js, [data-term-cmd]). -->
+          <div class="pose-actions" role="group" aria-label="Make mini-me move" data-i18n-attr="aria-label:playground.actions_label">
+            <button type="button" class="pose-btn" data-term-cmd="wave" data-i18n="playground.btn_wave">Wave</button>
+            <button type="button" class="pose-btn" data-term-cmd="jump" data-i18n="playground.btn_jump">Jump</button>
+            <button type="button" class="pose-btn" data-term-cmd="dance" data-i18n="playground.btn_dance">Dance</button>
+            <button type="button" class="pose-btn" data-term-cmd="dombyra" data-i18n="playground.btn_dombyra">Dombyra</button>
+            <button type="button" class="pose-btn" data-term-cmd="football" data-i18n="playground.btn_football">Football</button>
+          </div>
         </div>
       </div>
     </div>
