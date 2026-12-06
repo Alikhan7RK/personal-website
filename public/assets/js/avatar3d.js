@@ -1,9 +1,9 @@
 /**
  * 3D mini-me in #avatar-stage (AGENTS.md interaction 8), built with three.js.
  *
- * Loaded on demand by main.js (dynamic import) when #playground scrolls into view, and only if
- * WebGL exists and reduced motion is off. Until then, and whenever anything fails, the picture
- * img/avatar-arms-crossed.webp stays in the stage, so the page never breaks.
+ * Optional mode: pose-avatar.js imports this module only when the visitor presses the "3D" button
+ * (and only if WebGL exists and reduced motion is off). The 2D pose avatar is the default; it comes
+ * back when 3D is switched off or anything fails, so the page never breaks.
  *
  * The character is made of simple shapes (spheres, capsules, cylinders) with toon materials.
  * Every frame we compute a "pose" (a few angles and offsets): idle breathing/sway + the current
@@ -18,7 +18,7 @@ import {
   MeshToonMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, DataTexture, RedFormat,
   NearestFilter, CanvasTexture, SRGBColorSpace, Color, Vector3, Quaternion, BufferAttribute, MathUtils,
 } from './vendor/three.module.min.js';
-import { t, onLangChange } from './i18n.js?v=dev';
+import { t } from './i18n.js?v=dev';
 
 // ---------- colours (from docs/design/avatar-3d-*.png) ----------
 const C = {
@@ -342,17 +342,23 @@ function mixPose(a, b, w) {
 }
 
 // ---------- the scene ----------
-export function initAvatar(stage) {
+/**
+ * Starts the 3D mini-me in `stage`. Returns a function that removes it again, or null when it
+ * cannot start. `onFail` is called if it stops by itself later (WebGL lost, reduced motion on).
+ */
+export function initAvatar(stage, onFail) {
   const live = document.getElementById('avatar-live');
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduceQuery.matches) return;
+  if (reduceQuery.matches) return null;
 
   let renderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   } catch (e) {
-    return;   // no WebGL: the picture stays
+    return null;   // no WebGL: the 2D avatar stays
   }
+  const listeners = new AbortController();   // removes every listener below in one call
+  const { signal } = listeners;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
@@ -391,7 +397,7 @@ export function initAvatar(stage) {
 
   const label = () => canvas.setAttribute('aria-label', t('avatar.label'));
   label();
-  onLangChange(label);
+  document.addEventListener('langchange', label, { signal });
 
   const announce = (name) => { if (live) live.textContent = t(`terminal.avatar_${name}`); };
 
@@ -515,16 +521,24 @@ export function initAvatar(stage) {
     if (!frame) renderer.render(scene, camera);
   }
 
-  // Fallback: remove the canvas and show the picture again; the rest of the page keeps working.
-  function fail(err) {
+  // Remove the canvas, listeners and observers; the 2D avatar takes over again.
+  function destroy() {
     if (dead) return;
     dead = true;
     stop();
-    if (err) console.warn('3D avatar stopped:', err);
+    listeners.abort();
+    visibleObserver.disconnect();
+    resizeObserver.disconnect();
     canvas.remove();
     stage.classList.remove('is-3d');
-    stage.dataset.avatar = 'off';
     renderer.dispose();
+  }
+
+  function fail(err) {
+    if (dead) return;
+    if (err) console.warn('3D avatar stopped:', err);
+    destroy();
+    if (onFail) onFail();
   }
 
   // ----- pointer: head and eyes follow the mouse; on touch they look at the last tap -----
@@ -538,26 +552,28 @@ export function initAvatar(stage) {
     };
     start();
   };
-  window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && visible) aim(e); }, { passive: true });
-  window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && visible) aim(e); }, { passive: true });
-  canvas.addEventListener('click', () => play('wave', 'pointer'));
-  document.addEventListener('avatar:action', (e) => play(e.detail.name, e.detail.source));
+  window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && visible) aim(e); }, { passive: true, signal });
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && visible) aim(e); }, { passive: true, signal });
+  canvas.addEventListener('click', () => play('wave', 'pointer'), { signal });
+  document.addEventListener('avatar:action', (e) => play(e.detail.name, e.detail.source), { signal });
 
   // ----- run only while #playground is on screen and the tab is visible -----
-  new IntersectionObserver(([e]) => {
+  const visibleObserver = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) start(); else stop();
-  }).observe(stage);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
-  reduceQuery.addEventListener('change', () => { if (reduceQuery.matches) fail(); });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail(new Error('WebGL context lost')); });
+  });
+  visibleObserver.observe(stage);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); }, { signal });
+  reduceQuery.addEventListener('change', () => { if (reduceQuery.matches) fail(); }, { signal });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail(new Error('WebGL context lost')); }, { signal });
 
   // ----- show it -----
   stage.classList.add('is-3d');
   stage.prepend(canvas);
-  new ResizeObserver(resize).observe(stage);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(stage);
   resize();
-  stage.dataset.avatar = 'ready';
   visible = true;
   start();
+  return destroy;
 }

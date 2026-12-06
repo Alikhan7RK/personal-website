@@ -26,7 +26,8 @@ public/                 deploy root = htdocs on InfinityFree (only this folder i
     about.js            NEW: #about lanyard badge (13) and skill tree (14)
     terminal.js         NEW: Playground terminal
     sound.js            NEW: sound toggle (Web Audio clicks, off by default)
-    avatar3d.js         NEW (later prompt): 3D mini-me with three.js
+    pose-avatar.js      Playground mini-me: real pose pictures (img/poses/), 3D button loads avatar3d.js
+    avatar3d.js         optional 3D mini-me with three.js (only loaded from the 3D button)
     vendor/             three.module.min.js + three.core.min.js + three-LICENSE.txt (the only front-end library)
   i18n/en.json ru.json kk.json   all UI text (same keys in all three)
   data/                 sample-projects.en.json, .ru.json, .kk.json: demo projects for Live Server
@@ -77,8 +78,9 @@ content.md              THE source of truth for every fact on the site
    dombyra, marathon (+ wave, jump, dance, football, reset once the 3D avatar exists). Replies from i18n files,
    output via createElement/textContent, aria-live, Up/Down history.
 7. Sound toggle: OFF by default, tiny Web Audio clicks, never autoplay.
-8. 3D mini-me (later prompt): three.js caricature next to the terminal, follows the pointer, waves on click,
-   reacts to terminal commands; fallback img/avatar-arms-crossed.webp.
+8. Mini-me next to the terminal: 2D pose avatar (img/poses/pose-idle|wave|jump|dance|dombyra|football.webp),
+   breathing idle, click/Enter waves, terminal commands swap the pose with a short CSS animation (~2.5 s).
+   The three.js 3D model is optional: a "3D" toggle loads it only when pressed; same commands in both modes.
 
 Features extracted from docs/design/canvas/ (behaviour only; build them in our design, see its README):
 9.  Live status pill in the header: Almaty time (Asia/Almaty, updates every minute) + a playful status by

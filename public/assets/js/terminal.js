@@ -2,8 +2,8 @@
  * #playground terminal.
  *
  * Commands: help, about, skills, projects, education, hobbies, contact, lang kk|ru|en,
- * theme lime|amber|cyan, clear, dombyra, marathon, and for the 3D mini-me: wave, jump, dance,
- * football, reset (dombyra also makes it play). Up/Down = history.
+ * theme lime|amber|cyan, clear, dombyra, marathon, and for the mini-me (2D poses or the 3D model):
+ * wave, jump, dance, football, reset (dombyra also makes it play). Up/Down = history.
  * Every reply comes from the i18n files. Each entry in the log is stored as a function,
  * so after a language switch the whole log is drawn again in the new language.
  * Output uses createElement/textContent only (the visitor's input is never parsed as HTML).
@@ -99,8 +99,10 @@ function run(raw) {
     return;
   }
   if (AVATAR.includes(name)) {
-    add(cmdText, avatarAct(name) ? () => [line(t(`terminal.avatar_${name}`), 'ok')] : () => [line(t('terminal.avatar_off'), 'dim')]);
-    return;
+    if (avatarAct(name)) {
+      add(cmdText, () => [line(t(`terminal.avatar_${name}`), 'ok')]);
+      return;
+    }
   }
   if (name === 'dombyra') {
     playSound('dombyra');
@@ -114,10 +116,9 @@ function run(raw) {
   add(cmdText, fn || (() => [line(t('terminal.unknown', { cmd: name.slice(0, 30) }), 'err')]));
 }
 
-/** Ask the 3D avatar (avatar3d.js) to act. Returns false when it is not running (picture fallback). */
+/** Ask the mini-me (pose-avatar.js, or avatar3d.js in 3D mode) to act. False when there is none on the page. */
 function avatarAct(name) {
-  const stage = document.getElementById('avatar-stage');
-  if (!stage || stage.dataset.avatar !== 'ready') return false;
+  if (!document.getElementById('avatar-stage')) return false;
   document.dispatchEvent(new CustomEvent('avatar:action', { detail: { name, source: 'terminal' } }));
   return true;
 }

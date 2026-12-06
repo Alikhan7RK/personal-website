@@ -11,3 +11,6 @@ Thumbs.db
 # test output
 tests/results.json
 tests/screenshots/
+
+# private report materials and screenshots: never commit
+docs/report/

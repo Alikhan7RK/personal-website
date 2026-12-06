@@ -19,7 +19,7 @@ Live: https://alikhan-ryskulov.freedev.app · Version 1.1.0 ([CHANGELOG](CHANGEL
 - **Interactions:** hero avatar that tilts toward the pointer, floating tags and sparkles; sticky header with the
   active section, side dots, a scroll-progress bar and a live Almaty status pill; reveal on scroll; project cards
   with an ink hover and an accessible modal; polaroid photos; lanyard ID badge you can drag and flip; skill tree;
-  Playground terminal with commands, themes and history; 3D mini-me (three.js) that reacts to the terminal;
+  Playground terminal with commands, themes and history; mini-me made of real avatar poses that react to the terminal (optional 3D model with three.js, loaded only on request);
   sound toggle (off by default); copy toast; December snow. Everything works with the keyboard and on a phone,
   and all motion stops with `prefers-reduced-motion`.
 - **Contact form** with client and server validation, honeypot and rate limit. Messages are stored in MySQL and

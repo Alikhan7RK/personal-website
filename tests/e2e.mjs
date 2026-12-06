@@ -218,16 +218,92 @@ await T('T11', async () => {
   await p.close();
 });
 
-// T17 3D avatar: normal, no WebGL, reduced motion
+// T17 mini-me: 2D poses by default (three.js not loaded), terminal swaps, Enter waves, optional 3D toggle,
+// reduced motion (swap without animation, no 3D button), no WebGL (3D refused, poses stay), 360px
 await T('T17', async () => {
-  const state = async (p) => { await p.$eval('#playground', (s) => s.scrollIntoView()); await sleep(2500); return p.evaluate(() => ({ canvas: !!document.querySelector('#avatar-stage canvas'), flag: document.getElementById('avatar-stage').dataset.avatar || '-', img: (() => { const i = document.querySelector('#avatar-stage img'); const r = i.getBoundingClientRect(); return getComputedStyle(i).display !== 'none' && r.width > 0; })() })); };
-  const a = await page(); await open(a); const normal = await state(a); await a.close();
-  const b = await page(1366, 768, { reduce: true }); await open(b); const reduced = await state(b); await b.close();
+  const cmd = async (p, c) => { await p.click('#terminal-input'); await p.type('#terminal-input', c); await p.keyboard.press('Enter'); await sleep(150); };
+  const st = (p) => p.evaluate(() => {
+    const img = document.getElementById('pose-img');
+    const av = document.getElementById('pose-avatar');
+    return {
+      pose: av.dataset.pose, src: img.getAttribute('src'), w: img.width, alt: img.alt,
+      anim: getComputedStyle(img).animationName, visible: !av.hidden && img.getBoundingClientRect().width > 0,
+      canvas: !!document.querySelector('#avatar-stage canvas'), mode: document.getElementById('avatar-stage').dataset.avatar,
+      pressed: document.getElementById('avatar-3d-toggle').getAttribute('aria-pressed'),
+      toggleShown: getComputedStyle(document.getElementById('avatar-3d-toggle')).display !== 'none',
+      live: document.getElementById('avatar-live').textContent, sw: document.documentElement.scrollWidth,
+    };
+  });
+  const log = [];
+  let ok = true;
+  const check = (cond, msg) => { log.push(`${cond ? 'ok' : 'FAIL'} ${msg}`); if (!cond) ok = false; };
+
+  // 1366, normal
+  const a = await page(); const reqs = [];
+  a.on('request', (r) => reqs.push(r.url()));
+  await open(a, '/?lang=en');
+  await a.$eval('#playground', (n) => n.scrollIntoView()); await sleep(1500);
+  let s = await st(a);
+  check(s.pose === 'idle' && s.src.includes('pose-idle.webp?v=') && s.anim === 'pose-breathe' && !s.canvas && s.mode === '2d', `idle: ${s.src}, animation ${s.anim}, canvas ${s.canvas}`);
+  check(!reqs.some((u) => /three|avatar3d/.test(u)), `three.js/avatar3d.js requested before 3D click: ${reqs.filter((u) => /three|avatar3d/.test(u)).length}`);
+  const poses = new Set(reqs.filter((u) => u.includes('/img/poses/')).map((u) => u.split('/').pop().split('?')[0]));
+  check(poses.size === 6, `poses preloaded after #playground in view: ${poses.size}/6`);
+  const anims = {};
+  for (const n of ['wave', 'jump', 'dance', 'dombyra', 'football']) {
+    await cmd(a, n); s = await st(a); anims[n] = s.anim;
+    check(s.pose === n && s.src.includes(`pose-${n}.webp`) && s.anim.startsWith('pose-') && s.alt === get(I.en, `playground.pose_${n}`), `${n}: src ${s.src.split('/').pop()}, ${s.w}px wide, animation ${s.anim}`);
+    if (n === 'dombyra') {
+      const notes = await a.$eval('.pose-notes', (el) => `${getComputedStyle(el).display} ${getComputedStyle(el.firstElementChild).animationName}`);
+      check(notes === 'block pose-note', `music notes during dombyra: ${notes}`);
+    }
+  }
+  await sleep(2700); s = await st(a);
+  check(s.pose === 'idle', `back to idle after ~2.5 s: ${s.pose}`);
+  await cmd(a, 'jump'); await cmd(a, 'reset'); s = await st(a);
+  check(s.pose === 'idle', `reset → ${s.pose}`);
+  await a.focus('#pose-avatar'); await a.keyboard.press('Enter'); await sleep(150); s = await st(a);
+  check(s.pose === 'wave' && s.live === I.en.terminal.avatar_wave, `Enter on the avatar → ${s.pose}, live "${s.live}"`);
+  await a.click('#avatar-3d-toggle'); await a.waitForSelector('#avatar-stage canvas', { timeout: 8000 }).catch(() => {}); await sleep(500); s = await st(a);
+  check(s.canvas && s.mode === '3d' && s.pressed === 'true' && !s.visible && reqs.some((u) => u.includes('three')), `3D on: canvas ${s.canvas}, aria-pressed ${s.pressed}, 2D hidden ${!s.visible}, live "${s.live}"`);
+  await cmd(a, 'dance'); s = await st(a);
+  check(s.canvas && s.pose === 'idle', `"dance" in 3D mode goes to the 3D model (2D stays ${s.pose})`);
+  await a.click('#avatar-3d-toggle'); await sleep(300); s = await st(a);
+  check(!s.canvas && s.mode === '2d' && s.pressed === 'false' && s.visible, `3D off: canvas ${s.canvas}, 2D visible ${s.visible}`);
+  await cmd(a, 'football'); s = await st(a);
+  check(s.pose === 'football', `after 3D off, "football" swaps the picture again: ${s.pose}`);
+  await a.click('[data-lang="kk"]'); await sleep(600); s = await st(a);
+  check(s.alt === get(I.kk, 'playground.pose_football'), `KK alt: ${s.alt}`);
+  await a.click('[data-lang="en"]'); await sleep(300);
+  await a.close();
+
+  // reduced motion
+  const b = await page(1366, 768, { reduce: true }); await open(b);
+  await b.$eval('#playground', (n) => n.scrollIntoView()); await sleep(800);
+  await cmd(b, 'jump'); s = await st(b);
+  check(s.pose === 'jump' && s.anim === 'none' && !s.toggleShown, `reduced motion: pose ${s.pose}, animation ${s.anim}, 3D button shown ${s.toggleShown}`);
+  await b.close();
+
+  // no WebGL
   const nogl = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-webgl', '--disable-3d-apis'] });
   const c = await nogl.newPage(); await c.setViewport({ width: 1366, height: 768 });
-  await c.goto(BASE + '/', { waitUntil: 'networkidle0' }); const noWebgl = await state(c); await nogl.close();
-  const ok = normal.canvas && normal.flag === 'ready' && !reduced.canvas && reduced.img && !noWebgl.canvas && noWebgl.img;
-  rec('T17', ok, `WebGL on: canvas=${normal.canvas}, data-avatar=${normal.flag}; reduced motion: canvas=${reduced.canvas}, picture visible=${reduced.img}; WebGL disabled: canvas=${noWebgl.canvas}, picture visible=${noWebgl.img}`);
+  c.on('pageerror', (e) => errors.push(e.message)); c.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await c.goto(BASE + '/?lang=en', { waitUntil: 'networkidle0' });
+  await c.$eval('#playground', (n) => n.scrollIntoView()); await sleep(500);
+  await c.click('#avatar-3d-toggle'); await sleep(800); s = await st(c);
+  check(!s.canvas && s.mode === '2d' && s.visible && s.live === I.en.playground.mode_3d_fail, `no WebGL: 3D refused, canvas ${s.canvas}, poses visible ${s.visible}, live "${s.live}"`);
+  await nogl.close();
+
+  // 360px phone
+  const d = await page(360, 740, { mobile: true }); await open(d);
+  await d.$eval('#playground', (n) => n.scrollIntoView()); await sleep(800);
+  await cmd(d, 'dombyra'); s = await st(d);
+  const fit = await d.evaluate(() => { const r = document.getElementById('pose-img').getBoundingClientRect(); return r.left >= 0 && r.right <= 360; });
+  check(s.sw === 360 && fit && s.visible, `360px: scrollWidth ${s.sw}, dombyra pose inside the screen ${fit}`);
+  await d.tap('#pose-avatar'); await sleep(150); s = await st(d);
+  check(s.pose === 'wave', `tap → ${s.pose}`);
+  await d.close();
+
+  rec('T17', ok, log.join('; '));
 });
 
 // T18 badge + skill tree, keyboard and phone

@@ -453,12 +453,19 @@
           </form>
         </div>
 
-        <!-- 3D mini-me (avatar3d.js, three.js) replaces the picture when WebGL works and reduced motion is off;
-             the picture stays as the fallback. Clicks and taps on the avatar are announced in #avatar-live. -->
+        <!-- Mini-me (pose-avatar.js): real pose pictures that the terminal commands swap. The "3D" button loads
+             the optional three.js model (avatar3d.js) only when pressed. Changes are announced in #avatar-live. -->
         <div class="avatar-stage" id="avatar-stage">
           <p class="visually-hidden" id="avatar-live" aria-live="polite"></p>
-          <img src="/img/avatar-arms-crossed.webp" width="681" height="900" loading="lazy"
-               alt="Illustrated avatar of Alikhan with arms crossed" data-i18n-attr="alt:playground.avatar_alt">
+          <button type="button" class="pose-avatar" id="pose-avatar" data-pose="idle">
+            <span class="pose-shadow" aria-hidden="true"></span>
+            <img class="pose-img" id="pose-img" src="/img/poses/pose-idle.webp?v=dev" width="188" height="520" loading="lazy"
+                 alt="Illustrated avatar of Alikhan standing in a grey hoodie" data-i18n-attr="alt:playground.pose_idle">
+            <span class="pose-notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span></span>
+            <span class="visually-hidden" data-i18n="playground.pose_hint">Press to make him wave.</span>
+          </button>
+          <button type="button" class="pill-btn avatar-3d-toggle" id="avatar-3d-toggle" aria-pressed="false"
+                  aria-label="3D model" data-i18n-attr="aria-label:playground.toggle_3d">3D</button>
         </div>
       </div>
     </div>

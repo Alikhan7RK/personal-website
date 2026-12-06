@@ -38,7 +38,8 @@ HTML is on the page. Every own CSS/JS URL and module import ends in `?v=dev`; th
 | `projects.js` | Fetches `/api/projects.php?lang=` (falls back to `/data/sample-projects.<lang>.json` with a "Demo data" note), renders the cards with the ink hover and the accessible details `<dialog>` |
 | `about.js` | Lanyard badge (swing, drag, flip by click/Enter/Space) and the skill tree (HTML buttons + SVG lines, a list on phones) |
 | `terminal.js` | Playground terminal: commands, 3 colour themes, history, `>_` header button and Konami code to focus it |
-| `avatar3d.js` | 3D mini-me with three.js (vendored in `assets/js/vendor/`); picture fallback without WebGL or with reduced motion |
+| `pose-avatar.js` | Playground mini-me: real pose pictures (`img/poses/`) swapped by the terminal commands with short CSS animations; click/Enter waves; the "3D" button imports `avatar3d.js` on demand |
+| `avatar3d.js` | Optional 3D mini-me with three.js (vendored in `assets/js/vendor/`), loaded only from the "3D" button; the 2D poses come back when it is switched off or fails |
 | `sound.js` | Sound toggle, Web Audio clicks, off by default |
 | `contact.js` | Client-side validation (same rules as the server), honeypot, POST as JSON, translated errors |
 | `track.js` | One `sendBeacon` per page view; skipped for DNT/GPC and on localhost |

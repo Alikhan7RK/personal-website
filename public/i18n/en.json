@@ -184,7 +184,17 @@
     "welcome": "Welcome! Type help to see the commands.",
     "input_label": "Command",
     "run": "Run",
-    "avatar_alt": "Illustrated avatar of Alikhan with arms crossed"
+    "pose_idle": "Illustrated avatar of Alikhan standing in a grey hoodie",
+    "pose_wave": "Illustrated avatar of Alikhan waving",
+    "pose_jump": "Illustrated avatar of Alikhan jumping with his arms up",
+    "pose_dance": "Illustrated avatar of Alikhan dancing",
+    "pose_dombyra": "Illustrated avatar of Alikhan sitting and playing the dombyra",
+    "pose_football": "Illustrated avatar of Alikhan kicking a football",
+    "pose_hint": "Press to make him wave.",
+    "toggle_3d": "3D model",
+    "mode_3d_on": "3D model on. Press 3D again for the pictures.",
+    "mode_3d_off": "3D model off. Back to the pictures.",
+    "mode_3d_fail": "The 3D model cannot run here (reduced motion or no WebGL), so the pictures stay."
   },
   "terminal": {
     "help_intro": "Commands:",
@@ -200,11 +210,11 @@
     "h_clear": "clear the screen",
     "h_dombyra": "a little music",
     "h_marathon": "my half marathon",
-    "h_wave": "the 3D me waves",
-    "h_jump": "the 3D me jumps",
-    "h_dance": "the 3D me dances",
-    "h_football": "the 3D me kicks a ball",
-    "h_reset": "the 3D me stands normally again",
+    "h_wave": "mini-me waves",
+    "h_jump": "mini-me jumps",
+    "h_dance": "mini-me dances",
+    "h_football": "mini-me kicks a ball",
+    "h_reset": "mini-me stands normally again",
     "skills_intro": "Languages, tools and frameworks:",
     "projects_intro": "Projects:",
     "projects_hint": "Details and GitHub links are in the Projects section.",
@@ -223,8 +233,7 @@
     "avatar_dance": "Mini-me dances.",
     "avatar_dombyra": "Mini-me plays the dombyra.",
     "avatar_football": "Mini-me kicks the ball.",
-    "avatar_reset": "Mini-me is back to the normal pose.",
-    "avatar_off": "The 3D mini-me is off here (reduced motion, no WebGL or it did not load), so you see a picture."
+    "avatar_reset": "Mini-me is back to the normal pose."
   },
   "avatar": {
     "label": "3D cartoon avatar of Alikhan in a grey KBTU hoodie"
@@ -292,8 +301,8 @@
     "link_lazy": "loaded on demand",
     "link_mail": "after saving",
     "link_admin": "same database",
-    "node_3d_title": "3D mini-me",
-    "node_3d_text": "three.js (MIT licence, stored on this site). It loads only when the Playground scrolls into view, WebGL works and reduced motion is off. Otherwise you see a picture.",
+    "node_3d_title": "Mini-me: poses + optional 3D",
+    "node_3d_text": "Real pose pictures that the terminal commands swap. three.js (MIT licence, stored on this site) loads only when you press the 3D button, WebGL works and reduced motion is off.",
     "node_mail_title": "Email notification",
     "node_mail_text": "PHPMailer sends me a short email through Gmail SMTP when a new message arrives. PHP mail() is blocked on the free hosting plan.",
     "node_admin_title": "Admin panel · private",
